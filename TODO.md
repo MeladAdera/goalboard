@@ -1,0 +1,87 @@
+# Wish Room: To-do list until launch (Dec 31, 2026)
+
+Tick a box `[x]` when a step is done and you've checked it.
+**Me** = Claude does it. **You** = only you can do it (your accounts, your phone).
+
+---
+
+## How we work on every step
+1. I make a **new branch** for the step (for example `step/i18n`), so `main` always stays working.
+2. I make the change, then run `npm run build` plus a headless Chrome test that walks the whole flow.
+3. I compare it with `prototype/index.html`, so nothing changes by accident.
+4. I push the branch, and Vercel gives a **preview link**.
+5. **You** open the link on your phone and say OK or what's wrong.
+6. Only after your OK does the branch go into `main`, which updates the live site.
+
+---
+
+## ✅ Done
+- [x] Requirements interview and plan
+- [x] Vite + TypeScript project, three.js pinned to 0.128.0
+- [x] Original kept in `prototype/index.html`
+- [x] Name + automatic year (`src/config.ts`)
+- [x] First commit pushed to GitHub
+
+## 1. Put it online (Dec 18)
+- [ ] **You:** create a Vercel account, Add New Project, choose `goalboard`, Deploy
+- [ ] **You:** send me the `*.vercel.app` link
+- [ ] **Me:** check the live site works the same as locally
+
+## 2. Clean folder structure: split `legacy.js` (Dec 19–21)
+- [ ] **Me:** texts go to `src/i18n/ar.ts` + `en.ts`
+- [ ] **Me:** sounds go to `src/audio.ts`
+- [ ] **Me:** user data + saving go to `src/state.ts`
+- [ ] **Me:** board (themes, items, image drawing) goes to `src/board/`
+- [ ] **Me:** screens go to `src/ui/` (intro, farewell, word, board editor, letter, midnight)
+- [ ] **Me:** 3D room goes to `src/scene/` (room, lights, camera, loop)
+- [ ] **Me:** delete `legacy.js` and the global `THREE` shim
+- [ ] **You:** check the preview on your phone; it should look exactly the same
+
+## 3. Mobile speed (Dec 22–23)
+- [ ] **Me:** auto quality levels (high / mid / low) by phone power and FPS
+- [ ] **Me:** photos stored in IndexedDB instead of localStorage (no more crash after a few photos)
+- [ ] **Me:** faster first load (load only the fonts we use, smaller three.js)
+- [ ] **You:** test on a cheap Android phone and on an iPhone
+
+## 4. Letter by email (Dec 24–25)
+- [ ] **You:** create free accounts on **Neon** (database) and **Resend** (email)
+- [ ] **You:** paste the keys into Vercel, under Settings → Environment Variables (never in chat or code):
+      `DATABASE_URL`, `RESEND_API_KEY`, `CRON_SECRET`, `MAIL_FROM`
+- [ ] **Me:** database table for letters (`db/schema.sql`)
+- [ ] **Me:** `api/letter.ts`: save a letter (with spam protection)
+- [ ] **Me:** `api/cron/send-letters.ts`: every day in December next year, send the letters that are due
+- [ ] **Me:** `api/letter-delete.ts`: link to delete your letter
+- [ ] **Me:** email field on the letter screen; text says "December {next year}"
+- [ ] **Me:** privacy page (`public/privacy.html`)
+- [ ] **You + Me:** send a test letter to your own email and check it arrives
+
+## 5. Sharing + analytics (Dec 26)
+- [ ] **Me:** "Share" button (phone share sheet goes to Instagram / WhatsApp)
+- [ ] **Me:** "Download" button only on devices that can't share
+- [ ] **Me:** cookie-free analytics: visits and each finished step
+- [ ] **You:** turn on Web Analytics in the Vercel dashboard
+
+## 6. Desktop (Dec 27)
+- [ ] **Me:** board editor with a side panel on wide screens
+- [ ] **Me:** keyboard: arrows move, `R` tilts, `F` brings to front, `Delete` removes
+- [ ] **Me:** wider view of the room on landscape screens
+
+## 7. Testing + fixes (Dec 28–29)
+- [ ] **You:** full test on your phone + a friend's phone, in Arabic and English
+- [ ] **Me:** fix everything found
+- [ ] **Me:** accessibility check (Lighthouse 90+)
+
+## 8. Launch (Dec 30–31)
+- [ ] **Me:** preview image for links (when shared on WhatsApp / Instagram)
+- [ ] **You:** (optional) buy a domain and connect it in Vercel
+- [ ] **Me:** final check of the live site, then freeze (no more changes)
+- [ ] 🎆 **Live on Dec 31**
+
+---
+
+**If we run late, cut in this order:** desktop keyboard first, then the desktop side panel.
+**Never cut:** the letter's reliability, because we promise it will arrive.
+
+## After launch (2027)
+React + React Three Fiber, newer three.js, designed 3D models (GLB), optional accounts,
+letter encryption + confirmation email, small site name on the wallpaper.
