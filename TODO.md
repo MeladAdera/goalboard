@@ -28,13 +28,14 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [ ] **Me:** check the live site works the same as locally
 
 ## 2. Clean folder structure: split `legacy.js` (Dec 19–21)
-- [ ] **Me:** texts go to `src/i18n/ar.ts` + `en.ts`
-- [ ] **Me:** sounds go to `src/audio.ts`
-- [ ] **Me:** user data + saving go to `src/state.ts`
-- [ ] **Me:** board (themes, items, image drawing) goes to `src/board/`
-- [ ] **Me:** screens go to `src/ui/` (intro, farewell, word, board editor, letter, midnight)
-- [ ] **Me:** 3D room goes to `src/scene/` (room, lights, camera, loop)
-- [ ] **Me:** delete `legacy.js` and the global `THREE` shim
+- [x] **Me:** texts go to `src/i18n/ar.ts` + `en.ts`
+- [x] **Me:** sounds go to `src/audio.ts`
+- [x] **Me:** user data + saving go to `src/state.ts`
+- [x] **Me:** board (themes, items, image drawing) goes to `src/board/`
+- [x] **Me:** screens go to `src/ui/` (overlays, farewell, word, editor, letter, midnight)
+- [x] **Me:** 3D room goes to `src/scene/` (`build.ts` builds the room, `stage.ts` handles camera, lights, controls, loop)
+- [x] **Me:** delete `legacy.js` and the global `THREE` shim
+- [ ] **Me (later, optional):** split `scene/build.ts` (269 lines) into desk / tree / decor files
 - [ ] **You:** check the preview on your phone; it should look exactly the same
 
 ## 3. Mobile speed (Dec 22–23)
@@ -68,7 +69,9 @@ Tick a box `[x]` when a step is done and you've checked it.
 
 ## 7. Testing + fixes (Dec 28–29)
 - [ ] **You:** full test on your phone + a friend's phone, in Arabic and English
-- [ ] **Me:** fix everything found
+- [ ] **Me:** fix everything found. Already known (also in the original):
+  - [ ] the "Back to room" button covers the "12:00" clock on the midnight screen
+  - [ ] in the board editor, a selection-bar button (tilt / to front) sometimes can't be tapped
 - [ ] **Me:** accessibility check (Lighthouse 90+)
 
 ## 8. Launch (Dec 30–31)

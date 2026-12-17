@@ -1,0 +1,22 @@
+// Ported from the single-file prototype (prototype/index.html). Typing is loose for now.
+import { on } from "../audio";
+import { tape } from "../board/canvas";
+import { clock, wallpaper } from "../scene/stage";
+import { save } from "../state";
+import { board, drag } from "../ui/editor";
+import { midnight } from "../ui/midnight";
+import { show } from "../ui/overlays";
+
+export const en={sound:"Room sounds",t0:"The last night of {Y}",p0:"A small room, a Christmas tree, a candle, and a year coming to an end. Turn on the light, and take your time.",b0:"Turn on the light",hint:"Drag to look around, click anything that glows",hintTouch:"Swipe to look around, tap anything that glows",
+t1:"What will you leave behind?",p1:"A fear, a habit, a hurt, something that no longer fits you. Write it, and let the candle take it.",ph1:"I'm leaving behind…",b1:"Let it go",afterFare:"Lighter already. The board on the wall is next",
+t2:"One word for {N}",p2:"The word you'll come back to when you feel lost. It goes at the top of your board.",ph2:"Or write your own",b2:"Pin it to the board",
+empty:"Add your first photo or wish below, then drag it anywhere",rot:"Tilt",front:"To front",del:"Remove",tphoto:"Photos",tlib:"Library",tnote:"Wish",tquote:"Quote",b3:"Hang it on the wall",afterBoard:"There it is on the wall. The envelope is waiting when you're ready",
+slib:"Pick from the library",snote:"Write your wish by hand",ph3:"Visit grandma every Friday",pin:"Pin it",squote:"Words to keep in sight",close:"Close",sdeco:"Little touches",
+t4:"A letter to you, a year from now",p4:"We'll send it back to you in December {N}. Tell yourself what you hope for and what to remember.",ph4:"Dear me in {N}…",b4:"Seal the letter",afterLetter:"Sealed. The clock is close to midnight",
+long:"Long-press the image to save it as your wallpaper",again:"Start over",back:"Back to the room",tag:"Prototype to try · photos and quotes are samples",
+e1:"Write something small first",e2:"Pick a word or write one",e3:"Write your wish first",e4:"Write at least one line",hello:"Hello {N}",hsub:w=>`Your year is called “${w}”. This is how your board stays in sight every day.`,year:"{N}",seal:"{n2}",nogl:"Your device can't show the 3D room, but you can continue with the buttons below",
+hs:{candle:"The candle",board:"The board",letter:"The envelope",clock:"The clock"},hsd:{candle:"Let go of {Y}",board:"Pin your dreams",letter:"A letter to you",clock:"Midnight"},
+th:{cream:"Cream",blush:"Blush",xmas:"Festive red",cork:"Cork",navy:"Navy"},deco:{rbow:"Velvet bow",bow:"Satin bow",bauble:"Bauble",cane:"Candy cane",flake:"Snowflake",star:"Gold star",holly:"Holly",lights:"Tiny lights",merry:"Festive sticker",stk:"{N} sticker",washi:"Heart tape"},merry:"Merry & Bright",gift:["You opened a gift: the festive sticker is in your library","You opened a gift: this year is yours, no rush","You opened a gift: the best is still coming"],
+words:["Peace","Growth","Courage","Balance","Love","Begin","Patience","Gratitude"],
+lib:{travel:"Travel",family:"Family",health:"Health",study:"Learning",love:"Love",money:"Abundance",faith:"Faith",home:"Home",self:"Me first"},
+quotes:["What's meant for you will find you","Make yourself a priority","Slow down, everything blooms on time","This year I'll be gentler with myself","Big dreams start with small steps","A warm home and a quiet heart"]};
