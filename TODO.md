@@ -23,9 +23,9 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [x] First commit pushed to GitHub
 
 ## 1. Put it online (Dec 18)
-- [ ] **You:** create a Vercel account, Add New Project, choose `goalboard`, Deploy
-- [ ] **You:** send me the `*.vercel.app` link
-- [ ] **Me:** check the live site works the same as locally
+- [x] **You:** create a Vercel account, Add New Project, choose `goalboard`, Deploy
+- [x] **You:** send me the link: https://goalboard-murex.vercel.app/
+- [x] **Me:** check the live site works the same as locally
 
 ## 2. Clean folder structure: split `legacy.js` (Dec 19–21)
 - [x] **Me:** texts go to `src/i18n/ar.ts` + `en.ts`
@@ -36,12 +36,15 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [x] **Me:** 3D room goes to `src/scene/` (`build.ts` builds the room, `stage.ts` handles camera, lights, controls, loop)
 - [x] **Me:** delete `legacy.js` and the global `THREE` shim
 - [ ] **Me (later, optional):** split `scene/build.ts` (269 lines) into desk / tree / decor files
-- [ ] **You:** check the preview on your phone; it should look exactly the same
+- [x] **You:** check the preview and merge (PR #1)
 
 ## 3. Mobile speed (Dec 22–23)
-- [ ] **Me:** auto quality levels (high / mid / low) by phone power and FPS
-- [ ] **Me:** photos stored in IndexedDB instead of localStorage (no more crash after a few photos)
-- [ ] **Me:** faster first load (load only the fonts we use, smaller three.js)
+- [x] **Me:** auto quality levels (high / mid / low) by phone power and FPS (`src/scene/quality.ts`; try `?q=low|mid|high`)
+- [x] **Me:** shadows computed once instead of every frame (no visual change)
+- [x] **Me:** stop drawing the room while a screen covers it (smoother editor, less battery)
+- [x] **Me:** photos stored in IndexedDB instead of localStorage (`src/photos.ts`; old saves are moved over)
+- [x] **Me:** faster first load: font preconnect, three.js in its own cached file
+- [ ] **Me (later):** self-host and subset the fonts (7 font families load from Google today)
 - [ ] **You:** test on a cheap Android phone and on an iPhone
 
 ## 4. Letter by email (Dec 24–25)
@@ -71,7 +74,7 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [ ] **You:** full test on your phone + a friend's phone, in Arabic and English
 - [ ] **Me:** fix everything found. Already known (also in the original):
   - [ ] the "Back to room" button covers the "12:00" clock on the midnight screen
-  - [ ] in the board editor, a selection-bar button (tilt / to front) sometimes can't be tapped
+  - [x] in the board editor, the selection-bar buttons (tilt / to front / remove) never worked: fixed in step 3
 - [ ] **Me:** accessibility check (Lighthouse 90+)
 
 ## 8. Launch (Dec 30–31)

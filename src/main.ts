@@ -12,7 +12,11 @@ import "./ui/letter";
 import "./ui/midnight";
 import { applyLang } from "./i18n";
 import { boot3D } from "./scene/stage";
+import { hydratePhotos } from "./state";
 
 $(".clk").textContent = fillYears("11:42 pm · 31.12.{Y}");
-applyLang();
-boot3D();
+// Photos live in IndexedDB: load them before the first draw (gives up after 2 s).
+hydratePhotos().finally(() => {
+  applyLang();
+  boot3D();
+});

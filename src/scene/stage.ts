@@ -6,12 +6,17 @@ import { th } from "../board/themes";
 import { $, $$, touch } from "../dom";
 import { t } from "../i18n/index";
 import { G, MATS, boardMat, build, frameMat, redrawHT, scene } from "./build";
+import { applyTier, detectTier, forced, makeWatchdog } from "./quality";
 import { S } from "../state";
 import { board } from "../ui/editor";
 import { HS, cur, openHS, toast } from "../ui/overlays";
 
 export let R:any,cam:any,lit=false,flare=0;
 export function setLit(v){lit=v}
+/** True while a full-screen overlay covers the room: we stop drawing it to save battery. */
+let paused=false,wd:any=null;
+export function setPaused(v:boolean){paused=v;wd?.reset()}
+document.addEventListener("visibilitychange",()=>wd?.reset());
 export function flareUp(){flare=1}
 export const HAS=true;const homePos=HAS?new THREE.Vector3():null,homeLook=HAS?new THREE.Vector3(0,1.38,-2):null;
 export let yaw=0,pitch=0,tyaw=0,tpitch=0,flyT=null;
@@ -48,7 +53,8 @@ export function initControls(){const c=$("#gl");
 export let gi=0;export function openGift(){const m=t("gift");toast(m[gi++%m.length]);G.giftF=1.2;chime();navigator.vibrate?.(20)}
 /* loop */
 export const clock=HAS?new THREE.Clock():null;const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-export function loop(){const dt=Math.min(.05,clock.getDelta()),tm=clock.elapsedTime;
+export function loop(){requestAnimationFrame(loop);if(paused&&!flyT){clock.getDelta();return}
+  const dt=Math.min(.05,clock.getDelta()),tm=clock.elapsedTime;
   for(const k in LT){const sp=k=="spot"?1.1:.7;LV[k]+=(LT[k]-LV[k])*Math.min(1,dt*sp)}
   const fk=lit&&tm<99?1:1;const flick=LV.spot>.2&&LV.spot<4.5?(Math.random()<.12?.55:1):1;
   G.spot.intensity=LV.spot*flick;G.fill.intensity=LV.fill*flick;G.amb.intensity=LV.amb;G.fl.forEach(l=>l.intensity=LV.fl);
@@ -59,7 +65,7 @@ export function loop(){const dt=Math.min(.05,clock.getDelta()),tm=clock.elapsedT
   (G.steam||[]).forEach(o=>{const f=(tm*.18+o.o)%1;o.s.position.y=.878+f*.16;o.s.position.x=-.36+Math.sin(tm+o.o*6)*.012*f;o.s.scale.setScalar(.04+f*.07);o.s.material.opacity=Math.sin(f*Math.PI)*.16*Math.min(1,LV.amb*4)});
   G.tl.forEach(o=>{o.s.material.opacity=LV.glow*(.55+.45*Math.max(0,Math.sin(tm*2.3+o.ph)))*(1+G.giftF)});
   G.star.material.emissiveIntensity=LV.glow*.9;G.starGlow.material.opacity=LV.glow*(.7+.15*Math.sin(tm*1.4));G.treeL.intensity=LV.fl*1.25*(1+G.giftF);
-  {const a=G.snow.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-G.snowV[i]*dt;if(y<.88)y=2.12;a.setY(i,y);a.setZ(i,a.getZ(i)+Math.sin(tm+i)*.0004)}a.needsUpdate=true}
+  if(G.snow.visible){const a=G.snow.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-G.snowV[i]*dt;if(y<.88)y=2.12;a.setY(i,y);a.setZ(i,a.getZ(i)+Math.sin(tm+i)*.0004)}a.needsUpdate=true}
   G.bulbs.forEach(o=>{const v=LV.glow*(.75+.25*Math.sin(tm*1.7+o.ph));o.s.material.opacity=v;o.b.material.color.setRGB(.3+v*.7,.25+v*.65,.18+v*.5)});
   flare=Math.max(0,flare-dt*.5);const n=still?1:.85+Math.sin(tm*9)*.06+Math.sin(tm*23)*.04+(Math.random()-.5)*.08;
   G.candle.intensity=(1.1+flare*2.5)*n;G.flame.scale.set(.022*(1+flare),.045*n*(1+flare*1.4),1);G.cGlow.material.opacity=.5*n+flare*.4;
@@ -68,7 +74,7 @@ export function loop(){const dt=Math.min(.05,clock.getDelta()),tm=clock.elapsedT
     cam.position.copy(homePos);cam.position.y+=br;const d=new THREE.Vector3().subVectors(homeLook,homePos);const len=d.length();const base=Math.atan2(d.x,-d.z),bp=Math.asin(d.y/len);
     lookCur.set(homePos.x+Math.sin(base+yaw)*Math.cos(bp+pitch)*len,homePos.y+Math.sin(bp+pitch)*len,homePos.z-Math.cos(base+yaw)*Math.cos(bp+pitch)*len)}
   if(flyT&&flyT.hold&&Math.abs(tyaw)>.01)fly(null);
-  cam.lookAt(lookCur);placeLabels();R.render(scene,cam);requestAnimationFrame(loop)}
+  cam.lookAt(lookCur);placeLabels();R.render(scene,cam);wd?.tick()}
 
 /* wallpaper photo of the 3D board */
 export async function wallpaper(){await updateBoardTex();if(!R){return(await boardCanvas()).toDataURL("image/jpeg",.85)}
@@ -77,7 +83,9 @@ export async function wallpaper(){await updateBoardTex();if(!R){return(await boa
 export function resize(){if(R){R.setSize(innerWidth,innerHeight,false);setCamHome()}}
 addEventListener("resize",resize);
 export function boot3D(){
-try{R=new THREE.WebGLRenderer({canvas:$("#gl"),antialias:true,preserveDrawingBuffer:false});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputEncoding=THREE.sRGBEncoding;
-  cam=new THREE.PerspectiveCamera(55,1,.05,30);build(R);resize();cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
+const tier0=detectTier();document.documentElement.dataset.q=String(tier0);
+try{R=new THREE.WebGLRenderer({canvas:$("#gl"),antialias:tier0>0,preserveDrawingBuffer:false});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputEncoding=THREE.sRGBEncoding;
+  cam=new THREE.PerspectiveCamera(55,1,.05,30);build(R);applyTier(R,G,tier0,resize);
+  if(!forced)wd=makeWatchdog(tier0,q=>{document.documentElement.dataset.q=String(q);applyTier(R,G,q,resize)});cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
 catch(e){console.error(e);R=null;$("#light").onclick=()=>{lit=true;$("#intro").classList.add("gone");$("#dock").classList.add("on");toast(t("nogl"))};document.body.style.background="radial-gradient(ellipse at 50% 0%,#4b3829,#0c0806 70%)"}
 }
