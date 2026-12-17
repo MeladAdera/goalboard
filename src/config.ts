@@ -52,3 +52,5 @@ export function fillDeep<T>(v: T): T {
   }
   return v;
 }
+
+export const YR = years();

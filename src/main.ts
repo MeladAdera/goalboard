@@ -1,11 +1,18 @@
 import "./styles/main.css";
-import * as THREE from "three";
-import { fillDeep, fillYears, years } from "./config";
+import { $ } from "./dom";
+import { fillYears } from "./config";
 
-// legacy.js (ported 1:1 from the prototype) still expects these globals.
-// It gets split into typed modules step by step; these shims go away at the end.
-const w = window as unknown as Record<string, unknown>;
-w.THREE = THREE;
-w.WR = { y: years(), fill: (s: string) => fillYears(s), fillDeep };
+// Each module wires its own buttons when it is imported.
+import "./audio";
+import "./ui/overlays";
+import "./ui/farewell";
+import "./ui/word";
+import "./ui/editor";
+import "./ui/letter";
+import "./ui/midnight";
+import { applyLang } from "./i18n";
+import { boot3D } from "./scene/stage";
 
-import("./legacy.js");
+$(".clk").textContent = fillYears("11:42 pm · 31.12.{Y}");
+applyLang();
+boot3D();
