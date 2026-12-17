@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>غرفة الأمنيات · Wish Room</title>
+<meta name="claude:search" content="غرفة ثلاثية الأبعاد ليلية تحت ضو لمبة مكتب لعمل بورد الأمنيات لنهاية السنة. بتسحب لتتفرّج حوالي الغرفة، وبتضغط على الشمعة لتودّع سنتك، وعلى البورد المعلّقة لتعلّق صورك وأمنياتك، وعلى الظرف لتكتب رسالة لنفسك، وعلى الساعة لتحتفل بمنتصف الليل. 3D vision board room, new year wish board, cozy interactive room prototype in Arabic and English.">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&family=Caveat:wght@500;700&family=Amiri:ital,wght@0,700;1,400&family=Playfair+Display:ital,wght@0,800;1,600&family=IBM+Plex+Mono:wght@500&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<canvas id="gl"></canvas>
+<div id="vig"></div><div id="grain"></div>
+<div class="top">
+  <button class="chip" id="snd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" opacity=".35"/></svg><span data-t="sound">أصوات الغرفة</span></button>
+  <button class="chip" id="lang">English</button>
+</div>
+
+<div id="intro">
+  <div class="clk" dir="ltr"></div>
+  <h1 class="ruqaa" data-t="t0">الليلة الأخيرة من </h1>
+  <p class="sub" data-t="p0">غرفة صغيرة، وشجرة عيد، وشمعة، وسنة عم تخلص. ضوّيها، وخود وقتك.</p>
+  <button class="go" id="light" data-t="b0">ضوّي الغرفة</button>
+</div>
+<div id="hint" role="status"></div>
+
+<div id="labels"></div>
+<nav id="dock" aria-label="أغراض الغرفة"></nav>
+
+
+<section class="ov" id="o-fare" role="dialog" aria-modal="true"><div class="ovi">
+  <h2 class="ruqaa" data-t="t1">شو بدك تترك ورا ضهرك؟</h2>
+  <p class="sub" data-t="p1">خوف، عادة، زعل، أو شي ما عاد يشبهك. اكتبه، وخلّي الشمعة تاخده.</p>
+  <div class="paper" id="pap"><textarea id="fare" data-tp="ph1" placeholder="بترك ورايي…"></textarea></div>
+  <p class="err" id="e1" role="alert"></p>
+  <div class="row"><button class="go" id="burn" data-t="b1">خلّيه يروح</button></div>
+</div></section>
+
+<section class="ov" id="o-word" role="dialog" aria-modal="true"><div class="ovi">
+  <h2 class="ruqaa" data-t="t2">كلمة وحدة لـ</h2>
+  <p class="sub" data-t="p2">الكلمة يلي بدك ترجعلها كل ما تضيع. رح تنزل على راس البورد.</p>
+  <div class="words" id="words"></div>
+  <input class="own" id="own" maxlength="16" data-tp="ph2" placeholder="أو اكتب كلمتك">
+  <div class="big ruqaa" id="bigw"></div>
+  <p class="err" id="e2" role="alert"></p>
+  <button class="go" id="w-go" data-t="b2">علّقها على البورد</button>
+</div></section>
+
+<section class="ov" id="o-board" role="dialog" aria-modal="true"><div class="ovi">
+  <div class="bwrap" id="bwrap" data-th="cream"><div class="board" id="board">
+    <div class="bword ruqaa" id="bword"></div>
+    <div class="empty" id="empty" data-t="empty">ضيف أول صورة أو أمنية من تحت، واسحبها لوين ما بدك</div>
+    <div class="sel-bar" id="selbar"><button id="rot" data-t="rot">لفّ</button><button id="front" data-t="front">لقدّام</button><button id="del" data-t="del">شيل</button></div>
+  </div></div>
+  <div class="themes" id="themes" role="group"></div>
+  <div class="tools">
+    <label class="tl2" for="file" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg><span data-t="tphoto">صورك</span></label>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <button class="tl2" data-sheet="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span data-t="tlib">مكتبة</span></button>
+    <button class="tl2" data-sheet="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/></svg><span data-t="tnote">أمنية</span></button>
+    <button class="tl2" data-sheet="quote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 17c2-1 3-3 3-6H5V6h5v5c0 4-2 6-4 7zM15 17c2-1 3-3 3-6h-4V6h5v5c0 4-2 6-4 7z"/></svg><span data-t="tquote">عبارة</span></button>
+  </div>
+  <div class="row"><button class="go" id="b-done" data-t="b3">علّقها على الحيط</button></div>
+</div></section>
+
+<div class="sheet" id="sh-lib" role="dialog" aria-modal="true"><div class="sh"><h3 data-t="slib">اختار من المكتبة</h3><div class="lg" id="lg"></div><h3 data-t="sdeco" style="margin-top:20px">زينة صغيرة</h3><div class="lg" id="dg"></div><button class="ghost close" data-close data-t="close">سكّر</button></div></div>
+<div class="sheet" id="sh-note" role="dialog" aria-modal="true"><div class="sh"><h3 data-t="snote">اكتب أمنيتك بخط إيدك</h3><textarea id="ntext" maxlength="60" data-tp="ph3" placeholder="أزور جدّتي كل جمعة"></textarea><p class="err" id="e3" role="alert"></p><div class="row"><button class="go" id="n-add" data-t="pin">ثبّتها</button><button class="ghost" data-close data-t="close">سكّر</button></div></div></div>
+<div class="sheet" id="sh-quote" role="dialog" aria-modal="true"><div class="sh"><h3 data-t="squote">عبارات تحطّها قدّام عينك</h3><div class="ql" id="ql"></div><button class="ghost close" data-close data-t="close">سكّر</button></div></div>
+
+<section class="ov" id="o-letter" role="dialog" aria-modal="true"><div class="ovi">
+  <h2 class="ruqaa" data-t="t4">رسالة لإلك، بعد سنة</h2>
+  <p class="sub" data-t="p4">رح نرجّعلك ياها بكانون الأول . احكيلو شو بتتمنالو، وشو بدك تتذكّر.</p>
+  <div class="env" id="env"><div class="paper"><textarea id="letter" data-tp="ph4" placeholder="عزيزي أنا بـ…"></textarea></div><div class="flap"></div><div class="seal" id="sealc"></div></div>
+  <p class="err" id="e4" role="alert"></p>
+  <div class="row"><button class="go" id="b-seal" data-t="b4">اختم الرسالة</button></div>
+</div></section>
+
+<section class="ov" id="o-mid" role="dialog" aria-modal="true"><div class="ovi">
+  <div class="cd" id="cd" dir="ltr">11:59:55</div>
+  <div class="reveal" id="rv">
+    <h1 class="ruqaa" id="hello">أهلاً </h1>
+    <p class="sub" id="hsub"></p>
+    <img class="shot" id="shot" alt="">
+    <p class="small" data-t="long">اضغط مطوّلاً على الصورة لتحفظها كخلفية</p>
+    <div class="row"><button class="ghost" id="again" data-t="again">ابدأ من جديد</button></div>
+  </div>
+</div></section>
+<canvas id="fx"></canvas>
+<button class="chip back" id="back"><span data-t="back">رجوع للغرفة</span></button>
+
+<p class="tag" data-t="tag">نموذج أولي للتجربة · الصور والعبارات أمثلة</p>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
