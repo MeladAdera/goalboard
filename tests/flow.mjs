@@ -1,0 +1,41 @@
+// End-to-end test of the whole ritual in a phone-sized headless Chrome.
+// Usage: npm run build && npm run preview   (in one terminal)
+//        npm run test:flow [url]            (in another; default http://localhost:4173/)
+// Uses the system Chrome (set CHROME=/path/to/chrome to change). Software rendering is slow,
+// so waits are long: a full run takes a few minutes.
+import { chromium } from "playwright-core";
+const url = process.argv[2] || "http://localhost:4173/";
+const b = await chromium.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"] });
+const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+const errs = [];
+p.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) errs.push("console: " + m.text()); });
+p.on("pageerror", (e) => errs.push("PAGEERROR: " + e.message));
+const step = async (name, fn) => {
+  try { await fn(); console.log("ok  ", name); } catch (e) { errs.push(name + ": " + e.message.split("\n")[0]); console.log("FAIL", name); }
+};
+const T = { timeout: 60000 };
+const open = async (hs, ov) => { await p.waitForTimeout(25000); await p.click(`#dock [data-hs="${hs}"]`); await p.waitForSelector(`#${ov}.on`, T); };
+
+await p.goto(url, { waitUntil: "load", timeout: 120000 });
+await p.waitForTimeout(2500);
+await step("light", async () => { await p.click("#light"); await p.waitForSelector("#dock.on", T); });
+await step("candle", async () => { await open("candle", "o-fare"); await p.fill("#fare", "خوف"); await p.click("#burn"); await p.waitForSelector("#o-fare.on", { state: "hidden", ...T }); });
+await step("word", async () => { await open("board", "o-word"); await p.fill("#own", "نمو"); await p.click("#w-go"); await p.waitForSelector("#o-board.on", T); });
+await step("board items + tilt/front/remove", async () => {
+  await p.click('[data-sheet="note"]'); await p.fill("#ntext", "أمنية"); await p.click("#n-add");
+  await p.click('[data-sheet="quote"]'); await p.click("#ql button");
+  await p.click('[data-sheet="lib"]'); await p.click("#lg [data-k]");
+  await p.click('[data-sheet="lib"]'); await p.click('#dg [data-d="stk"]');
+  await p.click('[data-sheet="lib"]'); await p.click('#dg [data-d="star"]');
+  await p.click('#themes [data-th="cork"]'); await p.click("#rot"); await p.click("#front"); await p.click("#del");
+  const n = await p.locator("#board .it").count(); if (n !== 4) throw new Error("items=" + n);
+});
+await step("hang board", async () => { await p.click("#b-done"); await p.waitForSelector("#o-board.on", { state: "hidden", ...T }); });
+await step("letter", async () => { await p.waitForTimeout(3000); await p.click("#back").catch(() => {}); await open("letter", "o-letter"); await p.fill("#letter", "عزيزي أنا"); await p.click("#b-seal"); await p.waitForSelector("#o-letter.on", { state: "hidden", ...T }); });
+await step("midnight + wallpaper", async () => { await open("clock", "o-mid"); await p.waitForSelector("#rv.on", T); await p.waitForFunction(() => document.querySelector("#shot").src.startsWith("data:image"), null, T); });
+await step("english", async () => { await p.click("#lang"); const h = await p.textContent("#hello"); if (!/Hello/.test(h)) throw new Error(h); });
+await step("saved", async () => { const s = await p.evaluate(() => JSON.parse(localStorage.getItem("wishroom2"))); if (!s.done.candle || !s.done.board || !s.done.letter || !s.done.clock || s.items.length !== 4) throw new Error(JSON.stringify(s.done) + " items=" + s.items.length); });
+await step("start over", async () => { await p.click("#again"); await p.waitForTimeout(500); const s = await p.evaluate(() => JSON.parse(localStorage.getItem("wishroom2"))); if (s.items.length || s.word || s.theme !== "cork") throw new Error(JSON.stringify(s)); });
+console.log(errs.length ? "\nERRORS:\n" + errs.join("\n") : "\nALL GOOD, no errors");
+await b.close();
+process.exit(errs.length ? 1 : 0);

@@ -174,3 +174,12 @@ h2{font-size:clamp(28px,7vw,40px)}
 .reveal.on{opacity:1}
 .shot{width:min(58vw,250px);aspect-ratio:9/16;border-radius:22px;border:6px solid #0e0907;background:#3a2a1e center/cover;margin:10px 0 8px;box-shadow:0 20px 40px rgba(0,0,0,.5);object-fit:cover}
 .small{font-size:13px;color:var(--muted);margin:0 0 14px}
+
+/* Phones: these sit on top of the moving 3D room, so any blur or blend under them is
+   recomputed every frame. Use solid backgrounds there instead (full-screen overlays keep
+   their blur: the room is paused behind them). */
+@media (pointer:coarse){
+  .chip,.lb,#dock,#hint{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(18,11,7,.72)}
+  .lb:hover{background:rgba(40,25,15,.85)}
+  #grain{mix-blend-mode:normal;opacity:.07;animation:none}
+}

@@ -1,12 +1,24 @@
 /**
- * Quality tiers for the 3D room: 0 = low, 1 = mid, 2 = high.
- * We guess a starting tier from the device, then watch the real frame rate
- * and step down if the phone struggles. A step down is remembered for the next visit.
- * Test any tier with ?q=low | ?q=mid | ?q=high in the URL (a forced tier is never stepped down).
+ * Quality for the 3D room, in two parts:
+ *
+ * 1. Tier (0 = low, 1 = mid, 2 = high), guessed once from the device. It decides the heavy extras:
+ *    shadows and snow.
+ * 2. Resolution, adjusted while the room runs, like games do. We start sharp and step the
+ *    resolution down by 0.25 while the frame rate is too low. Only if it is still very slow
+ *    at the lowest resolution do we drop a tier. The settled resolution is remembered, so the
+ *    next visit starts close to it.
+ *
+ * For testing:
+ *   ?q=low|mid|high  fixes the tier,
+ *   ?res=1.5         fixes the resolution,
+ *   ?debug           shows the numbers.
+ * Fixed values are never adjusted.
  */
 export type Tier = 0 | 1 | 2;
-const KEY = "wr-tier";
+const KEY_TIER = "wr-tier2", KEY_RES = "wr-res";
 const NAMES: Record<string, Tier> = { low: 0, mid: 1, high: 2 };
+const MIN_RES = 1, STEP = 0.25;
+const params = new URLSearchParams(location.search);
 
 /** Read the GPU name from a throwaway WebGL context (before the real renderer exists). */
 function gpuName(): string {
@@ -22,12 +34,12 @@ function gpuName(): string {
   }
 }
 
-const forcedName = new URLSearchParams(location.search).get("q");
-export const forced = !!forcedName && forcedName in NAMES;
+const forcedName = params.get("q");
+export const forcedTier = !!forcedName && forcedName in NAMES;
+const forcedRes = Number(params.get("res")) || 0;
 
 export function detectTier(): Tier {
-  if (forced) return NAMES[forcedName!];
-
+  if (forcedTier) return NAMES[forcedName!];
   const nav = navigator as Navigator & { deviceMemory?: number };
   const mem = nav.deviceMemory, cores = nav.hardwareConcurrency;
   const touch = matchMedia("(pointer:coarse)").matches;
@@ -38,15 +50,23 @@ export function detectTier(): Tier {
   if ((mem && mem <= 3) || (cores && cores <= 4)) t = Math.min(t, 1) as Tier;
   if (/SwiftShader|llvmpipe|Software|Mali-[4T]|Mali-G(31|51|52|57)|Adreno \(TM\) [2-5]\d\d|PowerVR/i.test(gpu) || (mem && mem <= 2)) t = 0;
 
-  const saved = Number(localStorage.getItem(KEY));
-  if (localStorage.getItem(KEY) !== null && saved >= 0 && saved < t) t = saved as Tier;
+  const saved = localStorage.getItem(KEY_TIER);
+  if (saved !== null && +saved >= 0 && +saved < t) t = +saved as Tier;
   return t;
 }
 
-/** Apply a tier to a live renderer + scene. Safe to call again at runtime. */
-export function applyTier(R: any, G: any, t: Tier, resize: () => void) {
-  R.setPixelRatio(Math.min(devicePixelRatio, [1, 1.5, 2][t]));
-  resize();
+/** Sharpest resolution we allow for a tier (never above the screen's own). */
+const maxRes = (t: Tier) => Math.min(devicePixelRatio, [1.5, 1.75, 2][t]);
+
+/** Resolution to start with: forced, or a bit above what this device settled on last time. */
+export function startRes(t: Tier): number {
+  if (forcedRes) return forcedRes;
+  const saved = Number(localStorage.getItem(KEY_RES));
+  return saved ? Math.min(maxRes(t), saved + STEP) : maxRes(t);
+}
+
+/** Shadows and snow for a tier. Safe to call again at runtime. */
+export function applyTier(R: any, G: any, t: Tier) {
   setShadowSize(G.spot, t === 2 ? 2048 : 1024);
   G.spot.castShadow = t > 0;
   G.candle.castShadow = t > 1;
@@ -63,30 +83,44 @@ function setShadowSize(light: any, size: number) {
 }
 
 /**
- * Frame-rate watchdog. Call tick() once per rendered frame (it measures real time itself).
- * After a warm-up it measures 2.5 s; under 25 fps it steps the tier down.
- * (25, not 40: phones in battery-saver mode cap at 30 fps and should not be punished.)
+ * Frame-rate governor. Call tick() once per drawn frame; it measures real time itself.
+ * Every 1.5 s it looks at the frame rate. After two slow windows in a row it lowers the
+ * resolution one step, so a single hiccup is ignored. It only goes down, never up,
+ * so the picture does not pump sharp-blurry-sharp.
+ * Phones in battery-saver mode hold a steady 30 fps; that is treated as fine, not slow.
  */
-export function makeWatchdog(start: Tier, onChange: (t: Tier) => void) {
-  let tier = start, warm = 1.5, time = 0, frames = 0, last = 0;
+export function makeGovernor(tier: Tier, res: number, on: { res(r: number): void; tier(t: Tier): void }) {
+  const fixed = forcedTier || !!forcedRes;
+  let warm = 2, last = 0, bad = 0, times: number[] = [];
   return {
     get tier() { return tier; },
-    /** Call after a pause so the paused time is not counted as one slow frame. */
-    reset() { last = 0; },
+    get res() { return res; },
+    /** Call after a pause, so the pause does not count as one long frame. */
+    reset() { last = 0; times = []; warm = Math.max(warm, 0.5); },
     tick() {
-      const now = performance.now(), dt = last ? (now - last) / 1000 : 0;
+      const now = performance.now(), dt = last ? now - last : 0;
       last = now;
-      if (tier === 0 || dt === 0 || dt > 3) return; // > 3 s = tab was hidden
-      if (warm > 0) { warm -= dt; return; }
-      time += dt; frames++;
-      if (time < 2.5) return;
-      const fps = frames / time;
-      time = 0; frames = 0;
-      if (fps < 25) {
+      if (fixed || dt === 0 || dt > 3000) return;           // > 3 s: tab was hidden
+      if (warm > 0) { warm -= dt / 1000; return; }
+      times.push(dt);
+      const total = times.reduce((a, b) => a + b, 0);
+      if (total < 1500) return;
+      const fps = (times.length * 1000) / total;
+      const sorted = [...times].sort((a, b) => a - b);
+      const median = sorted[sorted.length >> 1], p90 = sorted[Math.floor(sorted.length * 0.9)];
+      const capped30 = median > 31 && median < 35.5 && p90 < 38;
+      times = [];
+      bad = fps < 45 && !capped30 ? bad + 1 : 0;
+      if (bad < 2) return;
+      bad = 0; warm = 0.75;
+      if (res > MIN_RES) {
+        res = Math.max(MIN_RES, res - STEP);
+        try { localStorage.setItem(KEY_RES, String(res)); } catch {}
+        on.res(res);
+      } else if (fps < 25 && tier > 0) {
         tier = (tier - 1) as Tier;
-        warm = 1;
-        try { localStorage.setItem(KEY, String(tier)); } catch {}
-        onChange(tier);
+        try { localStorage.setItem(KEY_TIER, String(tier)); } catch {}
+        on.tier(tier);
       }
     },
   };

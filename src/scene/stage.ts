@@ -6,7 +6,8 @@ import { th } from "../board/themes";
 import { $, $$, touch } from "../dom";
 import { t } from "../i18n/index";
 import { G, MATS, boardMat, build, frameMat, redrawHT, scene } from "./build";
-import { applyTier, detectTier, forced, makeWatchdog } from "./quality";
+import { applyTier, detectTier, makeGovernor, startRes } from "./quality";
+import { startDebug } from "./debug";
 import { S } from "../state";
 import { board } from "../ui/editor";
 import { HS, cur, openHS, toast } from "../ui/overlays";
@@ -21,7 +22,7 @@ export function flareUp(){flare=1}
 export const HAS=true;const homePos=HAS?new THREE.Vector3():null,homeLook=HAS?new THREE.Vector3(0,1.38,-2):null;
 export let yaw=0,pitch=0,tyaw=0,tpitch=0,flyT=null;
 export const lookCur=HAS?new THREE.Vector3():null;
-export function setCamHome(){const a=innerWidth/innerHeight;cam.aspect=a;cam.fov=a<.8?66:a<1.2?58:48;cam.updateProjectionMatrix();homePos.set(0,1.42,a<.8?1.55:1.25)}
+export function setCamHome(){const a=innerWidth/innerHeight;cam.aspect=a;cam.fov=a<.8?66:a<1.2?58:48;cam.updateProjectionMatrix();G.tlPts&&(G.tlPts.material.size=.075/Math.tan(cam.fov*Math.PI/360));homePos.set(0,1.42,a<.8?1.55:1.25)}
 export const FOCUS={candle:[[-.48,1.05,-1.05],[-.55,.86,-1.62]],board:[[-.05,1.64,-.62],[-.05,1.64,-1.97]],boardView:[[-.05,1.6,-.25],[-.05,1.55,-1.97]],letter:[[.07,1.15,-1.15],[.05,.78,-1.54]],clock:[[-1.0,1.85,-1.2],[-1.25,1.92,-1.98]]};
 export function fly(k,cb?){if(!R){cb&&cb();return}const p0=cam.position.clone(),l0=lookCur.clone();let p1,l1;
   if(k&&FOCUS[k]){p1=new THREE.Vector3(...FOCUS[k][0]);l1=new THREE.Vector3(...FOCUS[k][1]);if(cam.aspect<.8&&k=="board")p1.z+=.55;if(cam.aspect<.8&&k=="boardView")p1.z+=.6}else{p1=homePos.clone();l1=homeLook.clone();tyaw=tpitch=0}
@@ -63,7 +64,7 @@ export function loop(){requestAnimationFrame(loop);if(paused&&!flyT){clock.getDe
   {const ei=.04+LV.amb*1.1;for(const m of MATS)m.envMapIntensity=ei}
   G.halo.material.opacity=LV.glow*.42;{const k=Math.min(1,LV.spot/3);G.inner.color.setRGB(.23+k*.77,.17+k*.67,.11+k*.45)}
   (G.steam||[]).forEach(o=>{const f=(tm*.18+o.o)%1;o.s.position.y=.878+f*.16;o.s.position.x=-.36+Math.sin(tm+o.o*6)*.012*f;o.s.scale.setScalar(.04+f*.07);o.s.material.opacity=Math.sin(f*Math.PI)*.16*Math.min(1,LV.amb*4)});
-  G.tl.forEach(o=>{o.s.material.opacity=LV.glow*(.55+.45*Math.max(0,Math.sin(tm*2.3+o.ph)))*(1+G.giftF)});
+  {const c=G.tlPts.geometry.attributes.color,ph=G.tlPh;for(let i=0;i<ph.length;i++){const v=LV.glow*(.55+.45*Math.max(0,Math.sin(tm*2.3+ph[i])))*(1+G.giftF);c.setXYZ(i,v,v,v)}c.needsUpdate=true}
   G.star.material.emissiveIntensity=LV.glow*.9;G.starGlow.material.opacity=LV.glow*(.7+.15*Math.sin(tm*1.4));G.treeL.intensity=LV.fl*1.25*(1+G.giftF);
   if(G.snow.visible){const a=G.snow.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-G.snowV[i]*dt;if(y<.88)y=2.12;a.setY(i,y);a.setZ(i,a.getZ(i)+Math.sin(tm+i)*.0004)}a.needsUpdate=true}
   G.bulbs.forEach(o=>{const v=LV.glow*(.75+.25*Math.sin(tm*1.7+o.ph));o.s.material.opacity=v;o.b.material.color.setRGB(.3+v*.7,.25+v*.65,.18+v*.5)});
@@ -84,8 +85,10 @@ export function resize(){if(R){R.setSize(innerWidth,innerHeight,false);setCamHom
 addEventListener("resize",resize);
 export function boot3D(){
 const tier0=detectTier();document.documentElement.dataset.q=String(tier0);
-try{R=new THREE.WebGLRenderer({canvas:$("#gl"),antialias:tier0>0,preserveDrawingBuffer:false});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputEncoding=THREE.sRGBEncoding;
-  cam=new THREE.PerspectiveCamera(55,1,.05,30);build(R);applyTier(R,G,tier0,resize);
-  if(!forced)wd=makeWatchdog(tier0,q=>{document.documentElement.dataset.q=String(q);applyTier(R,G,q,resize)});cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
+try{R=new THREE.WebGLRenderer({canvas:$("#gl"),antialias:true,preserveDrawingBuffer:false});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputEncoding=THREE.sRGBEncoding;
+  cam=new THREE.PerspectiveCamera(55,1,.05,30);build(R);applyTier(R,G,tier0);
+  const res0=startRes(tier0);R.setPixelRatio(res0);resize();
+  wd=makeGovernor(tier0,res0,{res:r=>{R.setPixelRatio(r);resize()},tier:q=>{document.documentElement.dataset.q=String(q);applyTier(R,G,q)}});
+  startDebug(()=>({R,scene,tier:wd.tier,ratio:R.getPixelRatio()}));cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
 catch(e){console.error(e);R=null;$("#light").onclick=()=>{lit=true;$("#intro").classList.add("gone");$("#dock").classList.add("on");toast(t("nogl"))};document.body.style.background="radial-gradient(ellipse at 50% 0%,#4b3829,#0c0806 70%)"}
 }
