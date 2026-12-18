@@ -6,32 +6,54 @@ import { TH } from "../board/themes";
 import { $, $$ } from "../dom";
 import { t } from "../i18n/index";
 import { drawLabels, fly, updateBoardTex } from "../scene/stage";
-import { S, save, removeItem } from "../state";
+import { S, allItems, save, removeItem } from "../state";
+import { defaultCork } from "../board/panel";
+import { exMeta, exURL } from "../board/examples";
 import { drawDock, setCur, show, toast } from "./overlays";
 
 export let sel=null;
 export const board=$("#board");
-export function drawBoard(){$("#bwrap").dataset.th=S.theme||"cream";$$("#board .it").forEach(e=>e.remove());const bw=$("#bword");bw.innerHTML="";bw.append(S.word||"…");const sm=document.createElement("small");sm.textContent=t("year");bw.append(sm);
-  S.items.forEach(it=>{const d=document.createElement("div");d.className="it";d.dataset.id=it.id;d.style.left=it.x+"%";d.style.top=it.y+"%";d.style.setProperty("--r",it.r+"deg");d.style.zIndex=it.z||2;d.innerHTML=itemHTML(it);
-    if(it.type=="note"||it.type=="quote")d.firstElementChild.append(it.text);
-    if(it.isNew){d.classList.add("drop");delete it.isNew}
-    board.insertBefore(d,$("#selbar"))});
-  S.items.forEach(i=>delete i.fresh);
-  $("#empty").style.display=S.items.length?"none":"";markSel()}
-export let nid=S.items.reduce((m,i)=>Math.max(m,i.id),0)+1;
+const corkEl=$("#cork"),panel=$("#panel");
+/** Editor view: false = the board alone (big), true = the whole cork panel around it. */
+let full=false;
+export function setFull(v){full=!!v;panel.classList.toggle("full",full);$("#o-board").classList.toggle("pfull",full);$$("#mode button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.m=="1")==full)));drawBoard()}
+/** Find an item and the list it lives in (S.items = on the board, S.cork = on the cork around it). */
+export function findIt(id){for(const l of[S.items,S.cork]){const it=l.find(i=>i.id===id);if(it)return{it,l}}return null}
+function exHTML(it){const m=exMeta(it.k);return`<div class="ex ${m.hold}" style="--pc:${m.pc};width:calc(var(--u)*${(m.w/.0084).toFixed(2)})"><img src="${exURL(it.k)}" alt="" draggable="false"></div>`}
+function itemEl(it){const d=document.createElement("div");d.className="it";d.dataset.id=it.id;d.style.left=it.x+"%";d.style.top=it.y+"%";d.style.setProperty("--r",it.r+"deg");d.style.zIndex=it.z||2;d.innerHTML=it.type=="ex"?exHTML(it):itemHTML(it);
+  if(it.type=="note"||it.type=="quote")d.firstElementChild.append(it.text);
+  if(it.isNew){d.classList.add("drop");delete it.isNew}
+  return d}
+export function drawBoard(){$("#bwrap").dataset.th=S.theme||"cream";$$("#board .it,#cork .it").forEach(e=>e.remove());const bw=$("#bword");bw.innerHTML="";bw.append(S.word||"…");const sm=document.createElement("small");sm.textContent=t("year");bw.append(sm);
+  S.items.forEach(it=>board.append(itemEl(it)));
+  if(full)S.cork.forEach(it=>corkEl.append(itemEl(it)));
+  allItems().forEach(i=>delete i.fresh);
+  $("#empty").style.display=S.items.length?"none":"";
+  $("#exbtn").textContent=t(allItems().some(i=>i.type=="ex")?"exHide":"exShow");markSel()}
+export let nid=allItems().reduce((m,i)=>Math.max(m,i.id),0)+1;
 export function add(o){const it={id:nid++,x:20+Math.random()*60,y:24+Math.random()*58,r:Math.round((Math.random()-.5)*14),z:10+nid,isNew:true,...o};S.items.push(it);sel=it.id;drawBoard();save();pinSnd()}
-export function markSel(){$$("#board .it").forEach(e=>e.classList.toggle("sel",+e.dataset.id===sel));$("#selbar").classList.toggle("on",sel!=null&&S.items.some(i=>i.id===sel))}
+export function markSel(){$$("#panel .it").forEach(e=>e.classList.toggle("sel",+e.dataset.id===sel));$("#selbar").classList.toggle("on",sel!=null&&!!findIt(sel))}
 export let drag=null;
-board.addEventListener("pointerdown",e=>{if(e.target.closest("#selbar"))return; // buttons on the selection bar must not deselect
+const inside=(x,y,r)=>x>r.left&&x<r.right&&y>r.top&&y<r.bottom;
+/** Move an item between the board and the cork while it is being dragged (whole-panel view only). */
+function moveArea(it,el,toBoard){const from=toBoard?S.cork:S.items,to=toBoard?S.items:S.cork;from.splice(from.indexOf(it),1);it.z=10+nid++;to.push(it);el.style.zIndex=it.z;(toBoard?board:corkEl).append(el)}
+panel.addEventListener("pointerdown",e=>{if(e.target.closest("#selbar"))return; // buttons on the selection bar must not deselect
   const el=e.target.closest(".it");if(!el){sel=null;markSel();return}
-  const id=+el.dataset.id,it=S.items.find(i=>i.id===id),r=board.getBoundingClientRect();sel=id;markSel();el.classList.add("drag");el.setPointerCapture(e.pointerId);
-  drag={el,it,r,ox:e.clientX-(r.left+it.x/100*r.width),oy:e.clientY-(r.top+it.y/100*r.height),moved:false};blip(1400,5,.03,.1)});
-board.addEventListener("pointermove",e=>{if(!drag)return;const{el,it,r}=drag;it.x=Math.min(96,Math.max(4,(e.clientX-drag.ox-r.left)/r.width*100));it.y=Math.min(96,Math.max(4,(e.clientY-drag.oy-r.top)/r.height*100));el.style.left=it.x+"%";el.style.top=it.y+"%";drag.moved=true});
-export const up=()=>{if(!drag)return;drag.el.classList.remove("drag");if(drag.moved)pinSnd();drag=null;save()};
-board.addEventListener("pointerup",up);board.addEventListener("pointercancel",up);
-$("#rot").onclick=()=>{const it=S.items.find(i=>i.id===sel);if(!it)return;it.r=it.r>=10?-10:it.r+5;drawBoard();save();blip(1800,6,.03,.12)};
-$("#front").onclick=()=>{const it=S.items.find(i=>i.id===sel);if(!it)return;it.z=10+nid++;drawBoard();save()};
+  const f=findIt(+el.dataset.id);if(!f)return;e.preventDefault();
+  const r=(f.l===S.items?board:corkEl).getBoundingClientRect();sel=f.it.id;markSel();el.classList.add("drag");
+  drag={el,it:f.it,pid:e.pointerId,ox:e.clientX-(r.left+f.it.x/100*r.width),oy:e.clientY-(r.top+f.it.y/100*r.height),moved:false};blip(1400,5,.03,.1)});
+addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.pid)return;const{el,it}=drag,cx=e.clientX-drag.ox,cy=e.clientY-drag.oy;
+  if(full){const onB=S.items.includes(it),inB=inside(cx,cy,board.getBoundingClientRect());if(inB!==onB)moveArea(it,el,inB)}
+  const onB=S.items.includes(it),r=(onB?board:corkEl).getBoundingClientRect(),lo=onB?4:2;
+  it.x=Math.min(100-lo,Math.max(lo,(cx-r.left)/r.width*100));it.y=Math.min(100-lo,Math.max(lo,(cy-r.top)/r.height*100));el.style.left=it.x+"%";el.style.top=it.y+"%";drag.moved=true});
+export const up=e=>{if(!drag||(e&&e.pointerId!==drag.pid))return;drag.el.classList.remove("drag");if(drag.moved)pinSnd();drag=null;save()};
+addEventListener("pointerup",up);addEventListener("pointercancel",up);
+$("#rot").onclick=()=>{const f=findIt(sel);if(!f)return;f.it.r=f.it.r>=10?-10:f.it.r+5;drawBoard();save();blip(1800,6,.03,.12)};
+$("#front").onclick=()=>{const f=findIt(sel);if(!f)return;f.it.z=10+nid++;drawBoard();save()};
 $("#del").onclick=()=>{removeItem(sel);sel=null;drawBoard();save();blip(500,2,.1,.15)};
+$("#mode").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;sel=null;setFull(b.dataset.m=="1");blip(1300,3,.05,.1)};
+/** Remove all the ready-made examples, or bring them back at their places. */
+$("#exbtn").onclick=()=>{if(allItems().some(i=>i.type=="ex")){S.items=S.items.filter(i=>i.type!="ex");S.cork=S.cork.filter(i=>i.type!="ex")}else S.cork=defaultCork().concat(S.cork);sel=null;drawBoard();save();blip(900,3,.06,.12)};
 export function closeSheets(){$$(".sheet").forEach(s=>s.classList.remove("on"))}
 $$("[data-sheet]").forEach(b=>b.onclick=()=>{$("#sh-"+b.dataset.sheet).classList.add("on");blip(1100,2,.06,.1)});
 $$(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target===s)closeSheets()}));

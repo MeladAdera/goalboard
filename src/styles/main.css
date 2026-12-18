@@ -186,3 +186,37 @@ h2{font-size:clamp(28px,7vw,40px)}
 
 /* Hints can be longer than one line on narrow phones: wrap instead of cutting with "…". */
 #hint{white-space:normal;text-align:center;width:max-content;border-radius:18px;line-height:1.5}
+
+/* ---- whole cork panel in the board editor ---- */
+:root{--u:1cqw} /* item size unit: 1% of the board width, wherever the item is */
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,240,220,.07);margin-top:12px}
+.seg button{min-height:36px;padding:0 14px;border-radius:999px;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--lamp);color:var(--ink);font-weight:700}
+.panel{position:relative;touch-action:none}
+.cork,.phint,#exbtn{display:none}
+.pfull .phint{display:block;margin:16px 0 0}
+.pfull #exbtn{display:inline-block}
+.panel.full{width:min(calc(100vw - 40px),calc(66dvh*1.4286),760px);aspect-ratio:1.44/1.26;container-type:inline-size;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='c'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .17  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23c)'/></svg>"),#b08259;box-shadow:0 0 0 7px #a87a52,0 0 0 9px #6e4a2c,0 26px 60px rgba(0,0,0,.6)}
+.panel.full .bwrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:1.0417cqw;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.panel.full .board{height:auto;width:58.333cqw;max-width:none}
+.panel.full .cork{display:block;position:absolute;inset:0;--u:.58333cqw;pointer-events:none;z-index:3}
+.cork .it{pointer-events:auto}
+.ex{position:relative}
+.ex img{display:block;width:100%;pointer-events:none}
+.ex.pin::before{content:"";position:absolute;left:50%;top:calc(var(--u)*1.2);width:calc(var(--u)*1.6);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55) 0 18%,transparent 30%),var(--pc);box-shadow:0 1px 2px rgba(0,0,0,.45);z-index:1}
+.ex.tape::before{content:"";position:absolute;left:50%;top:calc(var(--u)*-.9);width:calc(var(--u)*6);height:calc(var(--u)*1.9);transform:translateX(-50%) rotate(-6deg);background:rgba(239,224,184,.8)}
+.sel-bar{z-index:99999}
+.it.drag{z-index:99998!important}
+
+/* ---- photo + crop screen ---- */
+.crop{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:56px 12px 20px;background:#0b0705;text-align:center}
+.crop.on{display:flex}
+.cstage{position:relative;width:100%;max-width:760px;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab;border-radius:12px}
+.cstage img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-select:none}
+.cframe{position:absolute;pointer-events:none;box-shadow:0 0 0 9999px rgba(10,6,4,.72);outline:1.5px solid rgba(255,240,220,.85)}
+.cbusy{position:absolute;inset:0;display:none;align-items:center;justify-content:center;margin:0;color:var(--soft)}
+.crop.busy .cbusy{display:flex}
+.crop.busy #cimg,.crop.busy .cframe{visibility:hidden}
+.crop .seg{margin:6px 0}
+.crop .row{margin-top:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

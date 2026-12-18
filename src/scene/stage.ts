@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { blip, chime, on, thump } from "../audio";
 import { boardCanvas } from "../board/canvas";
+import { P, corkLayer, panel2D } from "../board/cork";
 import { th } from "../board/themes";
 import { $, $$, touch } from "../dom";
 import { t } from "../i18n/index";
@@ -52,7 +53,8 @@ export function fly(k,cb?){if(!R){cb&&cb();return}tzoom=1;const p0=cam.position.
   if(k&&FOCUS[k]){p1=new THREE.Vector3(...FOCUS[k][0]);l1=new THREE.Vector3(...FOCUS[k][1]);if(cam.aspect<.8&&k=="board")p1.z+=.55;if(cam.aspect<.8&&k=="boardView")p1.z+=.6}else{p1=homePos.clone();l1=homeLook.clone();tyaw=tpitch=0}
   flyT={p0,l0,p1,l1,t:0,dur:k?1.4:1.2,cb,hold:k=="boardView"}}
 export const ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2;
-export async function updateBoardTex(){if(!boardMat)return;const c=await boardCanvas();if(boardMat.map)boardMat.map.dispose();const x=new THREE.CanvasTexture(c);x.encoding=THREE.sRGBEncoding;x.anisotropy=8;boardMat.map=x;boardMat.needsUpdate=true;frameMat.color.set(th().fr);invalidate()}
+export async function updateBoardTex(){if(!boardMat)return;const sc=!wd?1:[.6,.8,1][wd.tier]??1;const[c,k]=await Promise.all([boardCanvas(),corkLayer(sc)]);if(boardMat.map)boardMat.map.dispose();const x=new THREE.CanvasTexture(c);x.encoding=THREE.sRGBEncoding;x.anisotropy=8;boardMat.map=x;boardMat.needsUpdate=true;frameMat.color.set(th().fr);
+  const lm=G.corkLay.material;if(lm.map)lm.map.dispose();lm.map=null;if(k){const y=new THREE.CanvasTexture(k);y.encoding=THREE.sRGBEncoding;y.anisotropy=8;lm.map=y}lm.needsUpdate=true;G.corkLay.visible=!!k;invalidate()}
 
 /* lighting state */
 export const LV:any={spot:0,fill:0,amb:.06,fl:0,glow:0};export const LT:any={spot:0,fill:0,amb:.06,fl:0,glow:0};
@@ -124,10 +126,15 @@ export function loop(){requestAnimationFrame(loop);if(paused&&!flyT){clock.getDe
   if(mv){lastMove=now;setRes(wd.res);R.render(scene,cam);sharp=false;wd.tick()}
   else if(!sharp&&now-lastMove>250){setRes(SHARP);R.render(scene,cam);sharp=true;wd.reset()}}
 
-/* wallpaper photo of the 3D board */
+/* photos of the 3D wall: render with an extra camera at a fixed size, then put the renderer back */
+function shoot(c2,W,H){const old=new THREE.Vector2();R.getSize(old);const pr=R.getPixelRatio(),ex=R.toneMappingExposure;R.setPixelRatio(1);R.setSize(W,H,false);R.toneMappingExposure=ex*1.15;G.bulbs.forEach(o=>o.s.material.opacity=1);R.render(scene,c2);const u=R.domElement.toDataURL("image/jpeg",.92);R.toneMappingExposure=ex;R.setPixelRatio(pr);R.setSize(old.x,old.y,false);invalidate();return u}
+/** Story-sized photo of the board only (9:16). The near plane clips the desk lamp out, like panelShot. */
 export async function wallpaper(){await updateBoardTex();if(!R){return(await boardCanvas()).toDataURL("image/jpeg",.85)}
-  const W=720,H=1280,c2=new THREE.PerspectiveCamera(40,W/H,.05,20);c2.position.set(-.05,1.6,.25);c2.lookAt(-.05,1.6,-1.97);
-  const old=new THREE.Vector2();R.getSize(old);const pr=R.getPixelRatio();R.setPixelRatio(1);R.setSize(W,H,false);G.bulbs.forEach(o=>o.s.material.opacity=1);R.render(scene,c2);const u=R.domElement.toDataURL("image/jpeg",.9);R.setPixelRatio(pr);R.setSize(old.x,old.y,false);return u}
+  const W=1080,H=1920,c2=new THREE.PerspectiveCamera(40,W/H,2.22-.08,20);c2.position.set(-.05,1.6,.25);c2.lookAt(-.05,1.6,-1.97);return shoot(c2,W,H)}
+/** Photo of the whole cork panel with its frame. Anything more than 8cm in front of the wall (the desk lamp…) is clipped by the near plane. */
+export async function panelShot(){await updateBoardTex();if(!R)return panel2D();
+  const W=2048,H=1808,fov=30,ph=1.43,d=ph/2/Math.tan(fov/2*Math.PI/180),c2=new THREE.PerspectiveCamera(fov,W/H,d-.08,d+.6);
+  c2.position.set(P.BX,P.BY,-1.984+d);c2.lookAt(P.BX,P.BY,-1.984);return shoot(c2,W,H)}
 export function resize(){if(R){R.setSize(innerWidth,innerHeight,false);setCamHome();invalidate()}}
 addEventListener("resize",resize);
 export function boot3D(){

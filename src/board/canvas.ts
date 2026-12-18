@@ -1,6 +1,8 @@
 // @ts-nocheck: long procedural drawing code, typed later. Names were checked by tsc before this line was added.
 // Ported from the single-file prototype (prototype/index.html). Typing is loose for now.
 import { EPH } from "./eph";
+import { makeExamples } from "./examples";
+const PXM=1080/.84; // px per metre, same as cork.ts
 import { pinC, th } from "./themes";
 import { YR } from "../config";
 import { L, t } from "../i18n/index";
@@ -16,9 +18,16 @@ export async function boardCanvas(){try{await document.fonts.ready}catch(e){}con
   g.direction=L=="ar"?"rtl":"ltr";g.textAlign="center";g.textBaseline="middle";
   const hand=L=="ar"?'"Aref Ruqaa"':"Caveat";
   g.save();g.translate(W/2,150);g.rotate(-.035);g.shadowColor="rgba(0,0,0,.25)";g.shadowBlur=18;g.shadowOffsetY=8;g.fillStyle="#f7eedd";g.fillRect(-300,-85,600,165);g.shadowColor="transparent";g.fillStyle="#2b1e15";g.font=`700 92px ${hand}`;g.fillText(S.word||"…",0,-14);g.font="500 34px Tajawal";g.fillStyle="#b98a86";g.fillText(t("year"),0,56);g.restore();
-  const items=[...S.items].sort((a,b)=>(a.z||0)-(b.z||0));
+  await drawItems(g,S.items,W,H,S.items.some(i=>i.type=="ex")?makeExamples():null);
+  return c}
+/** Draw board items (positions in % of W×H). `ex` = example canvases from makeExamples(), needed for type "ex". */
+export async function drawItems(g,list,W,H,ex){const TT=th(),hand=L=="ar"?'"Aref Ruqaa"':"Caveat";g.direction=L=="ar"?"rtl":"ltr";g.textAlign="center";g.textBaseline="middle";
+  const items=[...list].sort((a,b)=>(a.z||0)-(b.z||0));
   for(const it of items){g.save();g.translate(it.x/100*W,it.y/100*H);g.rotate(it.r*Math.PI/180);g.shadowColor="rgba(0,0,0,.3)";g.shadowBlur=24;g.shadowOffsetY=12;
-    if(it.type=="deco"&&["bauble","cane","flake","star","holly","lights","merry"].includes(it.d)){const sc={bauble:.8,cane:.6,flake:.55,star:.6,holly:.5,lights:1,merry:.7}[it.d];g.scale(sc,sc);
+    if(it.type=="ex"){const e=ex&&ex[it.k];if(e){const w=e.w*PXM,h=e.h*PXM;g.shadowBlur=14;g.shadowOffsetY=7;g.drawImage(e.c,-w/2,-h/2,w,h);g.shadowColor="transparent";
+      if(e.hold=="tape"){g.save();g.rotate(-.1);g.fillStyle="rgba(239,224,184,.78)";g.fillRect(-32,-h/2-12,64,22);g.restore()}
+      else{g.shadowColor="rgba(0,0,0,.4)";g.shadowBlur=5;g.shadowOffsetY=4;g.fillStyle=e.pc;g.beginPath();g.arc(0,-h/2+20,11,0,7);g.fill();g.shadowColor="transparent";g.fillStyle="rgba(255,255,255,.5)";g.beginPath();g.arc(-3.5,-h/2+16.5,3.5,0,7);g.fill()}}}
+    else if(it.type=="deco"&&["bauble","cane","flake","star","holly","lights","merry"].includes(it.d)){const sc={bauble:.8,cane:.6,flake:.55,star:.6,holly:.5,lights:1,merry:.7}[it.d];g.scale(sc,sc);
       if(it.d=="bauble"){const gr=g.createRadialGradient(-30,-30,6,0,0,110);gr.addColorStop(0,"#ffd0d0");gr.addColorStop(.12,"#d1222f");gr.addColorStop(.6,"#a3111d");gr.addColorStop(1,"#4e050b");g.fillStyle=gr;g.beginPath();g.arc(0,20,100,0,7);g.fill();g.shadowColor="transparent";g.fillStyle="#d8b45e";g.fillRect(-24,-100,48,30);g.strokeStyle="#c9a24a";g.lineWidth=5;g.beginPath();g.arc(0,-104,16,Math.PI,0);g.stroke()}
       else if(it.d=="cane"){g.lineCap="round";g.lineWidth=70;g.strokeStyle="#fbf6ee";g.beginPath();g.moveTo(60,260);g.lineTo(60,-120);g.arc(-30,-120,90,0,Math.PI,true);g.lineTo(-120,-90);g.stroke();g.shadowColor="transparent";g.setLineDash([28,34]);g.lineWidth=70;g.strokeStyle="#c4161f";g.stroke();g.setLineDash([])}
       else if(it.d=="flake"){g.strokeStyle="#fdfdfb";g.lineWidth=22;g.lineCap="round";for(let a=0;a<6;a++){g.save();g.rotate(a*Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(0,-190);g.moveTo(0,-70);g.lineTo(-40,-110);g.moveTo(0,-70);g.lineTo(40,-110);g.moveTo(0,-130);g.lineTo(-30,-160);g.moveTo(0,-130);g.lineTo(30,-160);g.stroke();g.restore()}}
@@ -34,5 +43,4 @@ export async function boardCanvas(){try{await document.fonts.ready}catch(e){}con
     else if(it.type=="photo"){const w=300,h=330,iw=276;g.fillStyle="#f8f6f0";g.fillRect(-w/2,-h/2,w,h);g.shadowColor="transparent";const im=await loadImg(it.src);if(im){const s=Math.max(iw/im.width,iw/im.height),sw=iw/s,sh=iw/s;g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,-iw/2,-h/2+12,iw,iw)}tape(g,-h/2)}
     else if(it.type=="note"){g.font=`48px ${hand}`;g.fillStyle="#f3e9bb";g.fillRect(-170,-130,340,260);g.shadowColor="transparent";g.fillStyle="#3b2d1c";wrap(g,it.text,290,58,0,0);pin(g,-130,it.id)}
     else{g.font="italic 40px Amiri";const hh=Math.max(120,Math.ceil(g.measureText(it.text).width/430)*56+70);g.fillStyle=it.id%2?"#f4ead6":"#211b17";g.fillRect(-260,-hh/2,520,hh);g.shadowColor="transparent";g.fillStyle=it.id%2?"#2b1e15":"#f1e3c8";wrap(g,it.text,450,56,0,0);tape(g,-hh/2)}
-    g.restore()}
-  return c}
+    g.restore()}}

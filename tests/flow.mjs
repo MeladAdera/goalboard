@@ -30,11 +30,18 @@ await step("board items + tilt/front/remove", async () => {
   await p.click('#themes [data-th="cork"]'); await p.click("#rot"); await p.click("#front"); await p.click("#del");
   const n = await p.locator("#board .it").count(); if (n !== 4) throw new Error("items=" + n);
 });
+await step("whole panel + examples + photo", async () => {
+  await p.click('#mode [data-m="1"]'); const n = await p.locator("#cork .it").count(); if (n !== 12) throw new Error("cork items=" + n);
+  await p.click("#exbtn"); if (await p.locator("#cork .it").count()) throw new Error("examples not removed");
+  await p.click("#exbtn"); if ((await p.locator("#cork .it").count()) !== 12) throw new Error("examples not back");
+  await p.click("#snap"); await p.waitForFunction(() => !document.querySelector("#crop").classList.contains("busy") && document.querySelector("#cimg").naturalWidth > 0, null, { timeout: 180000 });
+  await p.click('#cratio [data-r="0.5625"]'); await p.click("#cclose"); await p.click('#mode [data-m="0"]');
+});
 await step("hang board", async () => { await p.click("#b-done"); await p.waitForSelector("#o-board.on", { state: "hidden", ...T }); });
 await step("letter", async () => { await p.waitForTimeout(3000); await p.click("#back").catch(() => {}); await open("letter", "o-letter"); await p.fill("#letter", "عزيزي أنا"); await p.click("#b-seal"); await p.waitForSelector("#o-letter.on", { state: "hidden", ...T }); });
 await step("midnight + wallpaper", async () => { await open("clock", "o-mid"); await p.waitForSelector("#rv.on", T); await p.waitForFunction(() => document.querySelector("#shot").src.startsWith("data:image"), null, T); });
 await step("english", async () => { await p.click("#lang"); const h = await p.textContent("#hello"); if (!/Hello/.test(h)) throw new Error(h); });
-await step("saved", async () => { const s = await p.evaluate(() => JSON.parse(localStorage.getItem("wishroom2"))); if (!s.done.candle || !s.done.board || !s.done.letter || !s.done.clock || s.items.length !== 4) throw new Error(JSON.stringify(s.done) + " items=" + s.items.length); });
+await step("saved", async () => { const s = await p.evaluate(() => JSON.parse(localStorage.getItem("wishroom2"))); if (!s.done.candle || !s.done.board || !s.done.letter || !s.done.clock || s.items.length !== 4 || s.cork.length !== 12) throw new Error(JSON.stringify(s.done) + " items=" + s.items.length); });
 await step("start over", async () => { await p.click("#again"); await p.waitForTimeout(500); const s = await p.evaluate(() => JSON.parse(localStorage.getItem("wishroom2"))); if (s.items.length || s.word || s.theme !== "cork") throw new Error(JSON.stringify(s)); });
 console.log(errs.length ? "\nERRORS:\n" + errs.join("\n") : "\nALL GOOD, no errors");
 await b.close();
