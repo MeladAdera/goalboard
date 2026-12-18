@@ -56,7 +56,7 @@ export function detectTier(): Tier {
 }
 
 /** Sharpest resolution we allow for a tier (never above the screen's own). */
-const maxRes = (t: Tier) => Math.min(devicePixelRatio, [1.5, 1.75, 2][t]);
+export const maxRes = (t: Tier) => Math.min(devicePixelRatio, [1.5, 1.75, 2][t]);
 
 /** Resolution to start with: forced, or a bit above what this device settled on last time. */
 export function startRes(t: Tier): number {

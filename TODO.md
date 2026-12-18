@@ -49,7 +49,10 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [x] **Me:** no blur / grain blending over the moving room on phones
 - [x] **Me:** `?debug` shows quality, resolution, FPS and draw calls in a corner
 - [x] **Me:** end-to-end test kept in the project: `npm run test:flow`
-- [ ] **You:** open the preview with `?debug` on your phone and send me the numbers (res, fps)
+- [x] **You:** open the preview with `?debug` on your phone and send me the numbers: low, res×1, 13 fps (smooth enough, but blurry)
+- [x] **Me:** sharp when still: on phones that can't keep up, draw at low resolution only while moving, then one frame at ×2 when it stops
+- [x] **Me:** light fade-in uses real time (slow phones were fading in at half speed)
+- [ ] **You:** check sharpness on your phone again (`?debug` shows `still, sharp` when standing still)
 - [ ] **Me (next):** remove the freeze on first load: draw the room's textures once as image files instead of on the phone
 - [ ] **Me (next):** merge the remaining small static objects (~270 → fewer than 100 draw calls)
 - [ ] **Me (later):** self-host and subset the fonts (7 font families load from Google today)

@@ -6,7 +6,7 @@ import { th } from "../board/themes";
 import { $, $$, touch } from "../dom";
 import { t } from "../i18n/index";
 import { G, MATS, boardMat, build, frameMat, redrawHT, scene } from "./build";
-import { applyTier, detectTier, makeGovernor, startRes } from "./quality";
+import { applyTier, detectTier, makeGovernor, maxRes, startRes } from "./quality";
 import { startDebug } from "./debug";
 import { S } from "../state";
 import { board } from "../ui/editor";
@@ -16,7 +16,17 @@ export let R:any,cam:any,lit=false,flare=0;
 export function setLit(v){lit=v}
 /** True while a full-screen overlay covers the room: we stop drawing it to save battery. */
 let paused=false,wd:any=null;
-export function setPaused(v:boolean){paused=v;wd?.reset()}
+export function setPaused(v:boolean){paused=v;wd?.reset();invalidate()}
+/* Sharp when still: on phones that had to lower the resolution (or start on low), we draw at the
+   lowered resolution only while something moves. A quarter second after it stops, we draw ONE frame at
+   full sharpness (x2) and then stop drawing until the next movement. Strong phones keep drawing
+   every frame as before. */
+let sharp=false,lastMove=0;const SHARP=Math.min(devicePixelRatio,2);
+/** Something changed the picture (resize, board, overlay closed...): draw a fresh frame. */
+export function invalidate(){sharp=false}
+const lazy=()=>!!wd&&(wd.tier===0||wd.res<maxRes(wd.tier));
+const moving=()=>!!pd||(!!flyT&&flyT.t<1)||Math.abs(tyaw-yaw)>.0008||Math.abs(tpitch-pitch)>.0008||(G.giftF||0)>0||flare>0||Object.keys(LT).some(k=>Math.abs(LT[k]-LV[k])>.03*Math.max(LT[k],.1));
+function setRes(r){if(R.getPixelRatio()!==r){R.setPixelRatio(r);resize()}}
 document.addEventListener("visibilitychange",()=>wd?.reset());
 export function flareUp(){flare=1}
 export const HAS=true;const homePos=HAS?new THREE.Vector3():null,homeLook=HAS?new THREE.Vector3(0,1.38,-2):null;
@@ -28,7 +38,7 @@ export function fly(k,cb?){if(!R){cb&&cb();return}const p0=cam.position.clone(),
   if(k&&FOCUS[k]){p1=new THREE.Vector3(...FOCUS[k][0]);l1=new THREE.Vector3(...FOCUS[k][1]);if(cam.aspect<.8&&k=="board")p1.z+=.55;if(cam.aspect<.8&&k=="boardView")p1.z+=.6}else{p1=homePos.clone();l1=homeLook.clone();tyaw=tpitch=0}
   flyT={p0,l0,p1,l1,t:0,dur:k?1.4:1.2,cb,hold:k=="boardView"}}
 export const ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2;
-export async function updateBoardTex(){if(!boardMat)return;const c=await boardCanvas();if(boardMat.map)boardMat.map.dispose();const x=new THREE.CanvasTexture(c);x.encoding=THREE.sRGBEncoding;x.anisotropy=8;boardMat.map=x;boardMat.needsUpdate=true;frameMat.color.set(th().fr)}
+export async function updateBoardTex(){if(!boardMat)return;const c=await boardCanvas();if(boardMat.map)boardMat.map.dispose();const x=new THREE.CanvasTexture(c);x.encoding=THREE.sRGBEncoding;x.anisotropy=8;boardMat.map=x;boardMat.needsUpdate=true;frameMat.color.set(th().fr);invalidate()}
 
 /* lighting state */
 export const LV:any={spot:0,fill:0,amb:.06,fl:0,glow:0};export const LT:any={spot:0,fill:0,amb:.06,fl:0,glow:0};
@@ -55,9 +65,9 @@ export let gi=0;export function openGift(){const m=t("gift");toast(m[gi++%m.leng
 /* loop */
 export const clock=HAS?new THREE.Clock():null;const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 export function loop(){requestAnimationFrame(loop);if(paused&&!flyT){clock.getDelta();return}
-  const dt=Math.min(.05,clock.getDelta()),tm=clock.elapsedTime;
-  for(const k in LT){const sp=k=="spot"?1.1:.7;LV[k]+=(LT[k]-LV[k])*Math.min(1,dt*sp)}
-  const fk=lit&&tm<99?1:1;const flick=LV.spot>.2&&LV.spot<4.5?(Math.random()<.12?.55:1):1;
+  const raw=clock.getDelta(),dt=Math.min(.05,raw),tm=clock.elapsedTime,lz=lazy(),mv=moving();
+  for(const k in LT){const sp=k=="spot"?1.1:.7;LV[k]+=(LT[k]-LV[k])*Math.min(1,Math.min(.25,raw)*sp)} // real time: slow phones fade in at the intended speed
+  const fk=lit&&tm<99?1:1;const flick=(!lz||mv)&&LV.spot>.2&&LV.spot<4.5?(Math.random()<.12?.55:1):1;
   G.spot.intensity=LV.spot*flick;G.fill.intensity=LV.fill*flick;G.amb.intensity=LV.amb;G.fl.forEach(l=>l.intensity=LV.fl);
   G.bulbGlow.material.opacity=Math.min(1,LV.spot/5)*flick;G.bulb.material.color.set(LV.spot>1?"#fff3d6":"#3a2c20");
   G.giftF=Math.max(0,(G.giftF||0)-dt*.4);
@@ -71,24 +81,28 @@ export function loop(){requestAnimationFrame(loop);if(paused&&!flyT){clock.getDe
   flare=Math.max(0,flare-dt*.5);const n=still?1:.85+Math.sin(tm*9)*.06+Math.sin(tm*23)*.04+(Math.random()-.5)*.08;
   G.candle.intensity=(1.1+flare*2.5)*n;G.flame.scale.set(.022*(1+flare),.045*n*(1+flare*1.4),1);G.cGlow.material.opacity=.5*n+flare*.4;
   if(flyT){flyT.t+=dt/flyT.dur;const e=ease(Math.min(1,flyT.t));cam.position.lerpVectors(flyT.p0,flyT.p1,e);lookCur.lerpVectors(flyT.l0,flyT.l1,e);if(flyT.t>=1){const cb=flyT.cb;if(!flyT.hold)flyT=null;else flyT.t=1;cb&&cb()}}
-  else if(!cur){yaw+=(tyaw-yaw)*Math.min(1,dt*5);pitch+=(tpitch-pitch)*Math.min(1,dt*5);const br=still?0:Math.sin(tm*.4)*.01;
+  else if(!cur){yaw+=(tyaw-yaw)*Math.min(1,dt*5);pitch+=(tpitch-pitch)*Math.min(1,dt*5);const br=still||lz?0:Math.sin(tm*.4)*.01;
     cam.position.copy(homePos);cam.position.y+=br;const d=new THREE.Vector3().subVectors(homeLook,homePos);const len=d.length();const base=Math.atan2(d.x,-d.z),bp=Math.asin(d.y/len);
     lookCur.set(homePos.x+Math.sin(base+yaw)*Math.cos(bp+pitch)*len,homePos.y+Math.sin(bp+pitch)*len,homePos.z-Math.cos(base+yaw)*Math.cos(bp+pitch)*len)}
   if(flyT&&flyT.hold&&Math.abs(tyaw)>.01)fly(null);
-  cam.lookAt(lookCur);placeLabels();R.render(scene,cam);wd?.tick()}
+  cam.lookAt(lookCur);placeLabels();
+  if(!lz){R.render(scene,cam);wd?.tick();return}
+  const now=performance.now();
+  if(mv){lastMove=now;setRes(wd.res);R.render(scene,cam);sharp=false;wd.tick()}
+  else if(!sharp&&now-lastMove>250){setRes(SHARP);R.render(scene,cam);sharp=true;wd.reset()}}
 
 /* wallpaper photo of the 3D board */
 export async function wallpaper(){await updateBoardTex();if(!R){return(await boardCanvas()).toDataURL("image/jpeg",.85)}
   const W=720,H=1280,c2=new THREE.PerspectiveCamera(40,W/H,.05,20);c2.position.set(-.05,1.6,.25);c2.lookAt(-.05,1.6,-1.97);
   const old=new THREE.Vector2();R.getSize(old);const pr=R.getPixelRatio();R.setPixelRatio(1);R.setSize(W,H,false);G.bulbs.forEach(o=>o.s.material.opacity=1);R.render(scene,c2);const u=R.domElement.toDataURL("image/jpeg",.9);R.setPixelRatio(pr);R.setSize(old.x,old.y,false);return u}
-export function resize(){if(R){R.setSize(innerWidth,innerHeight,false);setCamHome()}}
+export function resize(){if(R){R.setSize(innerWidth,innerHeight,false);setCamHome();invalidate()}}
 addEventListener("resize",resize);
 export function boot3D(){
 const tier0=detectTier();document.documentElement.dataset.q=String(tier0);
 try{R=new THREE.WebGLRenderer({canvas:$("#gl"),antialias:true,preserveDrawingBuffer:false});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputEncoding=THREE.sRGBEncoding;
   cam=new THREE.PerspectiveCamera(55,1,.05,30);build(R);applyTier(R,G,tier0);
   const res0=startRes(tier0);R.setPixelRatio(res0);resize();
-  wd=makeGovernor(tier0,res0,{res:r=>{R.setPixelRatio(r);resize()},tier:q=>{document.documentElement.dataset.q=String(q);applyTier(R,G,q)}});
-  startDebug(()=>({R,scene,tier:wd.tier,ratio:R.getPixelRatio()}));cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
+  wd=makeGovernor(tier0,res0,{res:r=>{R.setPixelRatio(r);resize()},tier:q=>{document.documentElement.dataset.q=String(q);applyTier(R,G,q);invalidate()}});
+  startDebug(()=>({R,scene,tier:wd.tier,ratio:R.getPixelRatio(),note:lazy()?(sharp?"still, sharp":"moving"):"live"}));cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
 catch(e){console.error(e);R=null;$("#light").onclick=()=>{lit=true;$("#intro").classList.add("gone");$("#dock").classList.add("on");toast(t("nogl"))};document.body.style.background="radial-gradient(ellipse at 50% 0%,#4b3829,#0c0806 70%)"}
 }
