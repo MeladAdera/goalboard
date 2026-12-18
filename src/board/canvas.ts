@@ -23,7 +23,7 @@ export async function boardCanvas(){try{await document.fonts.ready}catch(e){}con
 /** Draw board items (positions in % of W×H). `ex` = example canvases from makeExamples(), needed for type "ex". */
 export async function drawItems(g,list,W,H,ex){const TT=th(),hand=L=="ar"?'"Aref Ruqaa"':"Caveat";g.direction=L=="ar"?"rtl":"ltr";g.textAlign="center";g.textBaseline="middle";
   const items=[...list].sort((a,b)=>(a.z||0)-(b.z||0));
-  for(const it of items){g.save();g.translate(it.x/100*W,it.y/100*H);g.rotate(it.r*Math.PI/180);g.shadowColor="rgba(0,0,0,.3)";g.shadowBlur=24;g.shadowOffsetY=12;
+  for(const it of items){g.save();g.translate(it.x/100*W,it.y/100*H);g.rotate(it.r*Math.PI/180);if(it.s&&it.s!=1)g.scale(it.s,it.s);g.shadowColor="rgba(0,0,0,.3)";g.shadowBlur=24;g.shadowOffsetY=12;
     if(it.type=="ex"){const e=ex&&ex[it.k];if(e){const w=e.w*PXM,h=e.h*PXM;g.shadowBlur=14;g.shadowOffsetY=7;g.drawImage(e.c,-w/2,-h/2,w,h);g.shadowColor="transparent";
       if(e.hold=="tape"){g.save();g.rotate(-.1);g.fillStyle="rgba(239,224,184,.78)";g.fillRect(-32,-h/2-12,64,22);g.restore()}
       else{g.shadowColor="rgba(0,0,0,.4)";g.shadowBlur=5;g.shadowOffsetY=4;g.fillStyle=e.pc;g.beginPath();g.arc(0,-h/2+20,11,0,7);g.fill();g.shadowColor="transparent";g.fillStyle="rgba(255,255,255,.5)";g.beginPath();g.arc(-3.5,-h/2+16.5,3.5,0,7);g.fill()}}}

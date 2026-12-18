@@ -64,6 +64,8 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [x] **Me:** crop screen: as it is / story 9:16 / post 4:5 / square, drag + pinch to frame; Share (phone share sheet) or Save image
 - [x] **Me:** «قص وشارك» on the midnight screen too
 - [x] **Me:** fixed: after many items, items could cover the «شيل» bar
+- [x] **Me:** fixed: items on the cork were 1.7× too big; they stay inside the cork; editor starts below the back chip
+- [x] **Me:** resize: round handle on the corner of the selected item, drag out = bigger, in = smaller (×0.5 to ×2.2), same size in the room and the photo
 - [ ] **You:** try it on your phone (preview link), then merge
 
 ## Ideas for later (from you)

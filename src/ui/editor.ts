@@ -20,7 +20,7 @@ export function setFull(v){full=!!v;panel.classList.toggle("full",full);$("#o-bo
 /** Find an item and the list it lives in (S.items = on the board, S.cork = on the cork around it). */
 export function findIt(id){for(const l of[S.items,S.cork]){const it=l.find(i=>i.id===id);if(it)return{it,l}}return null}
 function exHTML(it){const m=exMeta(it.k);return`<div class="ex ${m.hold}" style="--pc:${m.pc};width:calc(var(--u)*${(m.w/.0084).toFixed(2)})"><img src="${exURL(it.k)}" alt="" draggable="false"></div>`}
-function itemEl(it){const d=document.createElement("div");d.className="it";d.dataset.id=it.id;d.style.left=it.x+"%";d.style.top=it.y+"%";d.style.setProperty("--r",it.r+"deg");d.style.zIndex=it.z||2;d.innerHTML=it.type=="ex"?exHTML(it):itemHTML(it);
+function itemEl(it){const d=document.createElement("div");d.className="it";d.dataset.id=it.id;d.style.left=it.x+"%";d.style.top=it.y+"%";d.style.setProperty("--r",it.r+"deg");d.style.setProperty("--s",String(it.s||1));d.style.zIndex=it.z||2;d.innerHTML=it.type=="ex"?exHTML(it):itemHTML(it);
   if(it.type=="note"||it.type=="quote")d.firstElementChild.append(it.text);
   if(it.isNew){d.classList.add("drop");delete it.isNew}
   return d}
@@ -32,12 +32,27 @@ export function drawBoard(){$("#bwrap").dataset.th=S.theme||"cream";$$("#board .
   $("#exbtn").textContent=t(allItems().some(i=>i.type=="ex")?"exHide":"exShow");markSel()}
 export let nid=allItems().reduce((m,i)=>Math.max(m,i.id),0)+1;
 export function add(o){const it={id:nid++,x:20+Math.random()*60,y:24+Math.random()*58,r:Math.round((Math.random()-.5)*14),z:10+nid,isNew:true,...o};S.items.push(it);sel=it.id;drawBoard();save();pinSnd()}
-export function markSel(){$$("#panel .it").forEach(e=>e.classList.toggle("sel",+e.dataset.id===sel));$("#selbar").classList.toggle("on",sel!=null&&!!findIt(sel))}
+export function markSel(){$$("#panel .it").forEach(e=>e.classList.toggle("sel",+e.dataset.id===sel));$("#selbar").classList.toggle("on",sel!=null&&!!findIt(sel));placeHandle()}
+/* resize handle: a round tab on the bottom corner of the selected item; drag it out to grow, in to shrink */
+const rsz=$("#rsz"),SMIN=.5,SMAX=2.2;let sizing=null;
+const elOf=id=>$(`#panel .it[data-id="${id}"]`);
+/** Centre of an item on the page (from its saved position, not its box, so rotation doesn't matter). */
+function centre(f){const r=(f.l===S.items?board:corkEl).getBoundingClientRect();return[r.left+f.it.x/100*r.width,r.top+f.it.y/100*r.height]}
+export function placeHandle(){const f=sel!=null&&findIt(sel),el=f&&elOf(sel);if(!el||!el.offsetWidth){rsz.classList.remove("on");return}
+  const[cx,cy]=centre(f),s=f.it.s||1,a=f.it.r*Math.PI/180,sx=document.documentElement.dir=="rtl"?-1:1,x=sx*el.offsetWidth/2*s,y=el.offsetHeight/2*s,p=panel.getBoundingClientRect();
+  rsz.style.left=(cx+x*Math.cos(a)-y*Math.sin(a)-p.left)+"px";rsz.style.top=(cy+x*Math.sin(a)+y*Math.cos(a)-p.top)+"px";rsz.classList.add("on")}
+rsz.addEventListener("pointerdown",e=>{const f=findIt(sel);if(!f)return;e.preventDefault();e.stopPropagation();const[cx,cy]=centre(f);
+  sizing={f,el:elOf(sel),cx,cy,d0:Math.max(8,Math.hypot(e.clientX-cx,e.clientY-cy)),s0:f.it.s||1,pid:e.pointerId};rsz.setPointerCapture(e.pointerId);blip(1500,4,.03,.1)});
+rsz.addEventListener("pointermove",e=>{if(!sizing||e.pointerId!==sizing.pid)return;const{f,el,cx,cy,d0,s0}=sizing;
+  f.it.s=Math.round(Math.min(SMAX,Math.max(SMIN,s0*Math.hypot(e.clientX-cx,e.clientY-cy)/d0))*100)/100;el.style.setProperty("--s",String(f.it.s));placeHandle()});
+const sizeEnd=e=>{if(!sizing||e.pointerId!==sizing.pid)return;sizing=null;save();pinSnd()};
+rsz.addEventListener("pointerup",sizeEnd);rsz.addEventListener("pointercancel",sizeEnd);
+addEventListener("resize",placeHandle);
 export let drag=null;
 const inside=(x,y,r)=>x>r.left&&x<r.right&&y>r.top&&y<r.bottom;
 /** Move an item between the board and the cork while it is being dragged (whole-panel view only). */
 function moveArea(it,el,toBoard){const from=toBoard?S.cork:S.items,to=toBoard?S.items:S.cork;from.splice(from.indexOf(it),1);it.z=10+nid++;to.push(it);el.style.zIndex=it.z;(toBoard?board:corkEl).append(el)}
-panel.addEventListener("pointerdown",e=>{if(e.target.closest("#selbar"))return; // buttons on the selection bar must not deselect
+panel.addEventListener("pointerdown",e=>{if(e.target.closest("#selbar,#rsz"))return; // buttons on the selection bar must not deselect
   const el=e.target.closest(".it");if(!el){sel=null;markSel();return}
   const f=findIt(+el.dataset.id);if(!f)return;e.preventDefault();
   const r=(f.l===S.items?board:corkEl).getBoundingClientRect();sel=f.it.id;markSel();el.classList.add("drag");
@@ -47,7 +62,7 @@ addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.pid)return;const
   const onB=S.items.includes(it),r=(onB?board:corkEl).getBoundingClientRect(),e2=el.getBoundingClientRect();
   // board: centre stays 4% from the edge (as before). cork: the whole item stays on the cork, since the room cuts off anything past its edge
   const lx=onB?4:Math.min(50,e2.width/2/r.width*100),ly=onB?4:Math.min(50,e2.height/2/r.height*100);
-  it.x=Math.min(100-lx,Math.max(lx,(cx-r.left)/r.width*100));it.y=Math.min(100-ly,Math.max(ly,(cy-r.top)/r.height*100));el.style.left=it.x+"%";el.style.top=it.y+"%";drag.moved=true});
+  it.x=Math.min(100-lx,Math.max(lx,(cx-r.left)/r.width*100));it.y=Math.min(100-ly,Math.max(ly,(cy-r.top)/r.height*100));el.style.left=it.x+"%";el.style.top=it.y+"%";drag.moved=true;placeHandle()});
 export const up=e=>{if(!drag||(e&&e.pointerId!==drag.pid))return;drag.el.classList.remove("drag");if(drag.moved)pinSnd();drag=null;save()};
 addEventListener("pointerup",up);addEventListener("pointercancel",up);
 $("#rot").onclick=()=>{const f=findIt(sel);if(!f)return;f.it.r=f.it.r>=10?-10:f.it.r+5;drawBoard();save();blip(1800,6,.03,.12)};

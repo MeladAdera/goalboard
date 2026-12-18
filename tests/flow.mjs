@@ -37,6 +37,11 @@ await step("whole panel + examples + photo", async () => {
   await p.click("#snap"); await p.waitForFunction(() => !document.querySelector("#crop").classList.contains("busy") && document.querySelector("#cimg").naturalWidth > 0, null, { timeout: 180000 });
   await p.click('#cratio [data-r="0.5625"]'); await p.click("#cclose"); await p.click('#mode [data-m="0"]');
 });
+await step("resize with corner handle", async () => {
+  await p.click("#board .it >> nth=0", { force: true }); const h = await p.locator("#rsz").boundingBox(); if (!h) throw new Error("no handle");
+  await p.mouse.move(h.x + 15, h.y + 15); await p.mouse.down(); await p.mouse.move(h.x - 40, h.y + 55, { steps: 6 }); await p.mouse.up();
+  const s = await p.evaluate(() => JSON.parse(localStorage.getItem("wishroom2")).items.find((i) => i.s)); if (!s || !(s.s > 1)) throw new Error("not resized");
+});
 await step("hang board", async () => { await p.click("#b-done"); await p.waitForSelector("#o-board.on", { state: "hidden", ...T }); });
 await step("letter", async () => { await p.waitForTimeout(3000); await p.click("#back").catch(() => {}); await open("letter", "o-letter"); await p.fill("#letter", "عزيزي أنا"); await p.click("#b-seal"); await p.waitForSelector("#o-letter.on", { state: "hidden", ...T }); });
 await step("midnight + wallpaper", async () => { await open("clock", "o-mid"); await p.waitForSelector("#rv.on", T); await p.waitForFunction(() => document.querySelector("#shot").src.startsWith("data:image"), null, T); });
