@@ -183,3 +183,6 @@ h2{font-size:clamp(28px,7vw,40px)}
   .lb:hover{background:rgba(40,25,15,.85)}
   #grain{mix-blend-mode:normal;opacity:.07;animation:none}
 }
+
+/* Hints can be longer than one line on narrow phones: wrap instead of cutting with "…". */
+#hint{white-space:normal;text-align:center;width:max-content;border-radius:18px;line-height:1.5}

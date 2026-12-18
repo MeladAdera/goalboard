@@ -52,7 +52,12 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [x] **You:** open the preview with `?debug` on your phone and send me the numbers: low, res×1, 13 fps (smooth enough, but blurry)
 - [x] **Me:** sharp when still: on phones that can't keep up, draw at low resolution only while moving, then one frame at ×2 when it stops
 - [x] **Me:** light fade-in uses real time (slow phones were fading in at half speed)
-- [ ] **You:** check sharpness on your phone again (`?debug` shows `still, sharp` when standing still)
+- [x] **You:** check sharpness on your phone again: good
+- [x] **Me:** zoom in the room: pinch (phone), mouse wheel / +- keys (computer). Lens zoom toward the point under the fingers, up to ×4; labels hide; opening anything resets it
+- [ ] **You:** try zooming on your phone (desk, board, wall)
+
+## Ideas for later (from you)
+- [ ] Use the whole cork panel around the board: the ready-made items become yours (move / remove / replace). Downsides discussed: smaller editor on phones, flatter look, bigger texture
 - [ ] **Me (next):** remove the freeze on first load: draw the room's textures once as image files instead of on the phone
 - [ ] **Me (next):** merge the remaining small static objects (~270 → fewer than 100 draw calls)
 - [ ] **Me (later):** self-host and subset the fonts (7 font families load from Google today)

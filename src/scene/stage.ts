@@ -25,16 +25,30 @@ let sharp=false,lastMove=0;const SHARP=Math.min(devicePixelRatio,2);
 /** Something changed the picture (resize, board, overlay closed...): draw a fresh frame. */
 export function invalidate(){sharp=false}
 const lazy=()=>!!wd&&(wd.tier===0||wd.res<maxRes(wd.tier));
-const moving=()=>!!pd||(!!flyT&&flyT.t<1)||Math.abs(tyaw-yaw)>.0008||Math.abs(tpitch-pitch)>.0008||(G.giftF||0)>0||flare>0||Object.keys(LT).some(k=>Math.abs(LT[k]-LV[k])>.03*Math.max(LT[k],.1));
+const moving=()=>Math.abs(tzoom-zoom)>.002||!!pd||(!!flyT&&flyT.t<1)||Math.abs(tyaw-yaw)>.0008||Math.abs(tpitch-pitch)>.0008||(G.giftF||0)>0||flare>0||Object.keys(LT).some(k=>Math.abs(LT[k]-LV[k])>.03*Math.max(LT[k],.1));
 function setRes(r){if(R.getPixelRatio()!==r){R.setPixelRatio(r);resize()}}
 document.addEventListener("visibilitychange",()=>wd?.reset());
 export function flareUp(){flare=1}
 export const HAS=true;const homePos=HAS?new THREE.Vector3():null,homeLook=HAS?new THREE.Vector3(0,1.38,-2):null;
 export let yaw=0,pitch=0,tyaw=0,tpitch=0,flyT=null;
+/* Zoom: pinch with two fingers, mouse wheel, or +/- keys. It is a lens zoom (narrower field of view):
+   the camera never moves, so it can never pass through a wall. The point under the fingers stays
+   under the fingers, so people zoom toward whatever they are curious about. */
+export let zoom=1,tzoom=1;let baseFov=58;const ZMAX=4,RAD=Math.PI/180;
+const tanHalf=z=>Math.tan(baseFov*RAD/2)/z;                          // tan of half the vertical view angle at zoom z
+const fovAt=z=>2*Math.atan(tanHalf(z))/RAD;
+/* Zoomed in, you may look further, up to what the screen edges showed at zoom 1. */
+const extraYaw=z=>Math.atan(tanHalf(1)*cam.aspect)-Math.atan(tanHalf(z)*cam.aspect),extraPitch=z=>Math.atan(tanHalf(1))-Math.atan(tanHalf(z));
+function clampLook(){const ey=extraYaw(tzoom),ep=extraPitch(tzoom);tyaw=Math.max(-.75-ey,Math.min(.75+ey,tyaw));tpitch=Math.max(-.35-ep,Math.min(.3+ep,tpitch))}
+function applyFov(){cam.fov=fovAt(zoom);cam.updateProjectionMatrix();G.tlPts&&(G.tlPts.material.size=.075/Math.tan(cam.fov*RAD/2))}
+/** Zoom by factor f around the screen point (nx, ny) in -1..1. */
+export function zoomAt(nx,ny,f){if(cur||!lit||(flyT&&!flyT.hold))return;const z0=tzoom,z1=Math.min(ZMAX,Math.max(1,z0*f));if(z1===z0)return;
+  if(!flyT){const t0=tanHalf(z0),t1=tanHalf(z1);tyaw+=Math.atan(nx*t0*cam.aspect)-Math.atan(nx*t1*cam.aspect);tpitch+=Math.atan(ny*t0)-Math.atan(ny*t1)}
+  tzoom=z1;clampLook()}
 export const lookCur=HAS?new THREE.Vector3():null;
-export function setCamHome(){const a=innerWidth/innerHeight;cam.aspect=a;cam.fov=a<.8?66:a<1.2?58:48;cam.updateProjectionMatrix();G.tlPts&&(G.tlPts.material.size=.075/Math.tan(cam.fov*Math.PI/360));homePos.set(0,1.42,a<.8?1.55:1.25)}
+export function setCamHome(){const a=innerWidth/innerHeight;cam.aspect=a;baseFov=a<.8?66:a<1.2?58:48;applyFov();homePos.set(0,1.42,a<.8?1.55:1.25)}
 export const FOCUS={candle:[[-.48,1.05,-1.05],[-.55,.86,-1.62]],board:[[-.05,1.64,-.62],[-.05,1.64,-1.97]],boardView:[[-.05,1.6,-.25],[-.05,1.55,-1.97]],letter:[[.07,1.15,-1.15],[.05,.78,-1.54]],clock:[[-1.0,1.85,-1.2],[-1.25,1.92,-1.98]]};
-export function fly(k,cb?){if(!R){cb&&cb();return}const p0=cam.position.clone(),l0=lookCur.clone();let p1,l1;
+export function fly(k,cb?){if(!R){cb&&cb();return}tzoom=1;const p0=cam.position.clone(),l0=lookCur.clone();let p1,l1;
   if(k&&FOCUS[k]){p1=new THREE.Vector3(...FOCUS[k][0]);l1=new THREE.Vector3(...FOCUS[k][1]);if(cam.aspect<.8&&k=="board")p1.z+=.55;if(cam.aspect<.8&&k=="boardView")p1.z+=.6}else{p1=homePos.clone();l1=homeLook.clone();tyaw=tpitch=0}
   flyT={p0,l0,p1,l1,t:0,dur:k?1.4:1.2,cb,hold:k=="boardView"}}
 export const ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2;
@@ -50,16 +64,34 @@ $("#light").onclick=lightUp;
 export function drawLabels(){const el=$("#labels");el.innerHTML=HS.map(k=>`<button class="lb${lit?" on":""}${S.done[k]?" done":""}" data-hs="${k}"><i></i>${t("hs")[k]} <small>${t("hsd")[k]}</small></button>`).join("")}
 export const ANCH:any={candle:[-.55,1.0,-1.6],board:[-.05,2.33,-1.95],letter:[.05,.86,-1.52],clock:[-1.25,2.13,-1.98]};
 export const v3=new THREE.Vector3();
-export function placeLabels(){if(!lit)return;const vis=!cur&&!flyT?.hold;$$(".lb").forEach(b=>{const a=ANCH[b.dataset.hs];v3.set(a[0],a[1],a[2]).project(cam);const x=(v3.x*.5+.5)*innerWidth,y=(-v3.y*.5+.5)*innerHeight;const ok=vis&&v3.z<1&&x>30&&x<innerWidth-30&&y>60&&y<innerHeight-90;b.style.transform=`translate(${x}px,${y}px)`;b.classList.toggle("on",ok)})}
+export function placeLabels(){if(!lit)return;const vis=!cur&&!flyT?.hold&&zoom<1.25;$$(".lb").forEach(b=>{const a=ANCH[b.dataset.hs];v3.set(a[0],a[1],a[2]).project(cam);const x=(v3.x*.5+.5)*innerWidth,y=(-v3.y*.5+.5)*innerHeight;const ok=vis&&v3.z<1&&x>30&&x<innerWidth-30&&y>60&&y<innerHeight-90;b.style.transform=`translate(${x}px,${y}px)`;b.classList.toggle("on",ok)})}
 
 /* controls */
 export let pd=null;const ray=HAS?new THREE.Raycaster():null,mv=HAS?new THREE.Vector2():null;
 export function pick(e){mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mv,cam);const h=ray.intersectObjects(G.hits,false)[0];return h&&h.object.userData.hs}
 export function initControls(){const c=$("#gl");
-  c.addEventListener("pointerdown",e=>{pd={x:e.clientX,y:e.clientY,y0:tyaw,p0:tpitch,m:0};c.setPointerCapture(e.pointerId);c.classList.add("drag")});
-  c.addEventListener("pointermove",e=>{if(!pd){if(lit&&!cur&&!touch)c.classList.toggle("hov",!!pick(e));return}const dx=e.clientX-pd.x,dy=e.clientY-pd.y;pd.m=Math.max(pd.m,Math.abs(dx)+Math.abs(dy));if(cur)return;tyaw=Math.max(-.75,Math.min(.75,pd.y0+dx/innerWidth*1.6));tpitch=Math.max(-.35,Math.min(.3,pd.p0+dy/innerHeight*1.0))});
-  c.addEventListener("pointerup",e=>{c.classList.remove("drag");if(pd&&pd.m<8&&lit&&!cur){const k=pick(e);if(k=="gift")openGift();else if(k)openHS(k)}pd=null});
-  addEventListener("keydown",e=>{if(cur||!lit)return;if(e.key=="ArrowLeft")tyaw=Math.min(.75,tyaw+.12);if(e.key=="ArrowRight")tyaw=Math.max(-.75,tyaw-.12);if(e.key=="ArrowUp")tpitch=Math.min(.3,tpitch+.08);if(e.key=="ArrowDown")tpitch=Math.max(-.35,tpitch-.08)})}
+  /* One finger: look around (or tap an object). Two fingers: pinch to zoom.
+     After a pinch, the finger left on the screen starts a fresh drag and never counts as a tap. */
+  const ptrs=new Map();let pinch=null;
+  const ndc=(x,y)=>[x/innerWidth*2-1,-(y/innerHeight)*2+1];
+  const startDrag=(x,y,m)=>{pd={x,y,y0:tyaw,p0:tpitch,m}};
+  const pinchInfo=()=>{const[a,b]=[...ptrs.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+  c.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});c.setPointerCapture(e.pointerId);c.classList.add("drag");
+    if(ptrs.size===2){pinch=pinchInfo();if(pd)pd.m=99}else if(ptrs.size===1)startDrag(e.clientX,e.clientY,0)});
+  c.addEventListener("pointermove",e=>{
+    if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch&&ptrs.size>=2){const n=pinchInfo();if(pinch.d>10){const[nx,ny]=ndc(n.x,n.y);zoomAt(nx,ny,n.d/pinch.d)}pinch=n;return}
+    if(!pd){if(lit&&!cur&&!touch)c.classList.toggle("hov",!!pick(e));return}
+    const dx=e.clientX-pd.x,dy=e.clientY-pd.y;pd.m=Math.max(pd.m,Math.abs(dx)+Math.abs(dy));if(cur)return;
+    tyaw=pd.y0+dx/innerWidth*1.6/zoom;tpitch=pd.p0+dy/innerHeight/zoom;clampLook()});   // zoomed in: slower, finer panning
+  const end=e=>{ptrs.delete(e.pointerId);
+    if(pinch){if(ptrs.size<2)pinch=null;const r=[...ptrs.values()][0];if(r)startDrag(r.x,r.y,99);else{pd=null;c.classList.remove("drag")}return}
+    c.classList.remove("drag");if(e.type==="pointerup"&&pd&&pd.m<8&&lit&&!cur){const k=pick(e);if(k=="gift")openGift();else if(k)openHS(k)}pd=null};
+  c.addEventListener("pointerup",end);c.addEventListener("pointercancel",end);
+  c.addEventListener("wheel",e=>{e.preventDefault();const[nx,ny]=ndc(e.clientX,e.clientY);zoomAt(nx,ny,Math.exp(-e.deltaY*.0015))},{passive:false});
+  addEventListener("keydown",e=>{if(cur||!lit)return;
+    if(e.key=="ArrowLeft")tyaw+=.12/zoom;if(e.key=="ArrowRight")tyaw-=.12/zoom;if(e.key=="ArrowUp")tpitch+=.08/zoom;if(e.key=="ArrowDown")tpitch-=.08/zoom;
+    if(e.key=="+"||e.key=="=")zoomAt(0,0,1.25);if(e.key=="-"||e.key=="_")zoomAt(0,0,.8);clampLook()})}
 
 export let gi=0;export function openGift(){const m=t("gift");toast(m[gi++%m.length]);G.giftF=1.2;chime();navigator.vibrate?.(20)}
 /* loop */
@@ -80,6 +112,7 @@ export function loop(){requestAnimationFrame(loop);if(paused&&!flyT){clock.getDe
   G.bulbs.forEach(o=>{const v=LV.glow*(.75+.25*Math.sin(tm*1.7+o.ph));o.s.material.opacity=v;o.b.material.color.setRGB(.3+v*.7,.25+v*.65,.18+v*.5)});
   flare=Math.max(0,flare-dt*.5);const n=still?1:.85+Math.sin(tm*9)*.06+Math.sin(tm*23)*.04+(Math.random()-.5)*.08;
   G.candle.intensity=(1.1+flare*2.5)*n;G.flame.scale.set(.022*(1+flare),.045*n*(1+flare*1.4),1);G.cGlow.material.opacity=.5*n+flare*.4;
+  if(Math.abs(tzoom-zoom)>1e-4){zoom+=(tzoom-zoom)*Math.min(1,Math.min(.25,raw)*8);if(Math.abs(tzoom-zoom)<1e-4)zoom=tzoom;applyFov()}
   if(flyT){flyT.t+=dt/flyT.dur;const e=ease(Math.min(1,flyT.t));cam.position.lerpVectors(flyT.p0,flyT.p1,e);lookCur.lerpVectors(flyT.l0,flyT.l1,e);if(flyT.t>=1){const cb=flyT.cb;if(!flyT.hold)flyT=null;else flyT.t=1;cb&&cb()}}
   else if(!cur){yaw+=(tyaw-yaw)*Math.min(1,dt*5);pitch+=(tpitch-pitch)*Math.min(1,dt*5);const br=still||lz?0:Math.sin(tm*.4)*.01;
     cam.position.copy(homePos);cam.position.y+=br;const d=new THREE.Vector3().subVectors(homeLook,homePos);const len=d.length();const base=Math.atan2(d.x,-d.z),bp=Math.asin(d.y/len);
@@ -103,6 +136,6 @@ try{R=new THREE.WebGLRenderer({canvas:$("#gl"),antialias:true,preserveDrawingBuf
   cam=new THREE.PerspectiveCamera(55,1,.05,30);build(R);applyTier(R,G,tier0);
   const res0=startRes(tier0);R.setPixelRatio(res0);resize();
   wd=makeGovernor(tier0,res0,{res:r=>{R.setPixelRatio(r);resize()},tier:q=>{document.documentElement.dataset.q=String(q);applyTier(R,G,q);invalidate()}});
-  startDebug(()=>({R,scene,tier:wd.tier,ratio:R.getPixelRatio(),note:lazy()?(sharp?"still, sharp":"moving"):"live"}));cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
+  startDebug(()=>({R,scene,tier:wd.tier,ratio:R.getPixelRatio(),note:(lazy()?(sharp?"still, sharp":"moving"):"live")+"  zoom×"+zoom.toFixed(2)}));cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
 catch(e){console.error(e);R=null;$("#light").onclick=()=>{lit=true;$("#intro").classList.add("gone");$("#dock").classList.add("on");toast(t("nogl"))};document.body.style.background="radial-gradient(ellipse at 50% 0%,#4b3829,#0c0806 70%)"}
 }
