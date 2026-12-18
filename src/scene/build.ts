@@ -245,9 +245,18 @@ export function build(R:any){
   for(let i=0;i<7;i++){const r=.52*(1-i/7.6)+.04,y=.36+i*.22;const c=mk(new THREE.ConeGeometry(r,.4,44,3),std({map:needle,color:"#7fa07a",roughness:.95}),[tx,y,tz]);c.rotation.y=i*1.3;c.scale.y=1+Math.random()*.06}
   const env=y=>.56*(1-(y-.22)/1.75)+.03;
   const om=[std({color:"#b3141f",metalness:.55,roughness:.22}),std({color:"#d4af5a",metalness:.9,roughness:.25}),std({color:"#efe9dc",metalness:.5,roughness:.2})];
-  for(let i=0;i<36;i++){const y=.3+Math.random()*1.45,a=Math.random()*Math.PI*2,r=env(y)*.9;mk(new THREE.SphereGeometry(.022+Math.random()*.014,20,16),om[i%3],[tx+Math.cos(a)*r,y-.03,tz+Math.sin(a)*r])}
-  G.tl=[];const tlm=new THREE.MeshBasicMaterial({color:"#fff1c8"});
-  for(let i=0;i<80;i++){const k=i/80,y=.3+k*1.48,a=k*Math.PI*2*9,r=env(y)*.97;const pos=[tx+Math.cos(a)*r,y,tz+Math.sin(a)*r];mk(new THREE.SphereGeometry(.0075,6,6),tlm,pos,false);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:G.warm,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));s.scale.set(.075,.075,1);s.position.set(...pos);scene.add(s);G.tl.push({s,ph:Math.random()*6})}
+  /* 36 ornaments as 3 instanced meshes (one per material): 3 draw calls instead of 36 */
+  {const ob=om.map(m=>{const im=new THREE.InstancedMesh(new THREE.SphereGeometry(1,20,16),m,12);im.castShadow=true;im.receiveShadow=true;im.count=0;scene.add(im);return im}),M=new THREE.Matrix4(),q=new THREE.Quaternion();
+   for(let i=0;i<36;i++){const y=.3+Math.random()*1.45,a=Math.random()*Math.PI*2,r=env(y)*.9,rad=.022+Math.random()*.014,im=ob[i%3];M.compose(new THREE.Vector3(tx+Math.cos(a)*r,y-.03,tz+Math.sin(a)*r),q,new THREE.Vector3(rad,rad,rad));im.setMatrixAt(im.count++,M)}
+   ob.forEach(im=>im.instanceMatrix.needsUpdate=true)}
+  /* 80 tree lights: bulbs as one instanced mesh, glows as one point cloud whose per-point
+     brightness (vertex colour, additive blend) twinkles. 2 draw calls instead of 160. */
+  {const n=80,bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.0075,6,6),new THREE.MeshBasicMaterial({color:"#fff1c8"}),n),M=new THREE.Matrix4(),pp=new Float32Array(n*3);
+   for(let i=0;i<n;i++){const k=i/n,y=.3+k*1.48,a=k*Math.PI*2*9,r=env(y)*.97;pp.set([tx+Math.cos(a)*r,y,tz+Math.sin(a)*r],i*3);M.makeTranslation(pp[i*3],y,pp[i*3+2]);bulbs.setMatrixAt(i,M)}
+   bulbs.instanceMatrix.needsUpdate=true;bulbs.receiveShadow=true;scene.add(bulbs);
+   const gg=new THREE.BufferGeometry();gg.setAttribute("position",new THREE.BufferAttribute(pp,3));gg.setAttribute("color",new THREE.BufferAttribute(new Float32Array(n*3),3));
+   G.tlPts=new THREE.Points(gg,new THREE.PointsMaterial({map:G.warm,size:.075,vertexColors:true,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));scene.add(G.tlPts);
+   G.tlPh=Float32Array.from({length:n},()=>Math.random()*6)}
   const ss=new THREE.Shape();for(let i=0;i<10;i++){const rr=i%2?.032:.075,a=i*Math.PI/5+Math.PI/2;i?ss.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):ss.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}
   G.star=mk(new THREE.ExtrudeGeometry(ss,{depth:.012,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:2}),new THREE.MeshStandardMaterial({color:"#e6c06a",metalness:.8,roughness:.3,emissive:"#ffb84d",emissiveIntensity:0}),[tx,1.98,tz],false);
   G.starGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:G.warm,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));G.starGlow.scale.set(.4,.4,1);G.starGlow.position.set(tx,1.99,tz+.02);scene.add(G.starGlow);

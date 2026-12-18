@@ -44,6 +44,22 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [x] **Me:** stop drawing the room while a screen covers it (smoother editor, less battery)
 - [x] **Me:** photos stored in IndexedDB instead of localStorage (`src/photos.ts`; old saves are moved over)
 - [x] **Me:** faster first load: font preconnect, three.js in its own cached file
+- [x] **Me:** resolution steps down gradually (2 → 1.75 → 1.5 …) until motion is smooth, instead of jumping to low; remembered per device
+- [x] **Me:** tree lights + ornaments merged: 196 draw calls → 5
+- [x] **Me:** no blur / grain blending over the moving room on phones
+- [x] **Me:** `?debug` shows quality, resolution, FPS and draw calls in a corner
+- [x] **Me:** end-to-end test kept in the project: `npm run test:flow`
+- [x] **You:** open the preview with `?debug` on your phone and send me the numbers: low, res×1, 13 fps (smooth enough, but blurry)
+- [x] **Me:** sharp when still: on phones that can't keep up, draw at low resolution only while moving, then one frame at ×2 when it stops
+- [x] **Me:** light fade-in uses real time (slow phones were fading in at half speed)
+- [x] **You:** check sharpness on your phone again: good
+- [x] **Me:** zoom in the room: pinch (phone), mouse wheel / +- keys (computer). Lens zoom toward the point under the fingers, up to ×4; labels hide; opening anything resets it
+- [ ] **You:** try zooming on your phone (desk, board, wall)
+
+## Ideas for later (from you)
+- [ ] Use the whole cork panel around the board: the ready-made items become yours (move / remove / replace). Downsides discussed: smaller editor on phones, flatter look, bigger texture
+- [ ] **Me (next):** remove the freeze on first load: draw the room's textures once as image files instead of on the phone
+- [ ] **Me (next):** merge the remaining small static objects (~270 → fewer than 100 draw calls)
 - [ ] **Me (later):** self-host and subset the fonts (7 font families load from Google today)
 - [ ] **You:** test on a cheap Android phone and on an iPhone
 
