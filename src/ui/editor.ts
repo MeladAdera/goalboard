@@ -44,8 +44,10 @@ panel.addEventListener("pointerdown",e=>{if(e.target.closest("#selbar"))return; 
   drag={el,it:f.it,pid:e.pointerId,ox:e.clientX-(r.left+f.it.x/100*r.width),oy:e.clientY-(r.top+f.it.y/100*r.height),moved:false};blip(1400,5,.03,.1)});
 addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.pid)return;const{el,it}=drag,cx=e.clientX-drag.ox,cy=e.clientY-drag.oy;
   if(full){const onB=S.items.includes(it),inB=inside(cx,cy,board.getBoundingClientRect());if(inB!==onB)moveArea(it,el,inB)}
-  const onB=S.items.includes(it),r=(onB?board:corkEl).getBoundingClientRect(),lo=onB?4:2;
-  it.x=Math.min(100-lo,Math.max(lo,(cx-r.left)/r.width*100));it.y=Math.min(100-lo,Math.max(lo,(cy-r.top)/r.height*100));el.style.left=it.x+"%";el.style.top=it.y+"%";drag.moved=true});
+  const onB=S.items.includes(it),r=(onB?board:corkEl).getBoundingClientRect(),e2=el.getBoundingClientRect();
+  // board: centre stays 4% from the edge (as before). cork: the whole item stays on the cork, since the room cuts off anything past its edge
+  const lx=onB?4:Math.min(50,e2.width/2/r.width*100),ly=onB?4:Math.min(50,e2.height/2/r.height*100);
+  it.x=Math.min(100-lx,Math.max(lx,(cx-r.left)/r.width*100));it.y=Math.min(100-ly,Math.max(ly,(cy-r.top)/r.height*100));el.style.left=it.x+"%";el.style.top=it.y+"%";drag.moved=true});
 export const up=e=>{if(!drag||(e&&e.pointerId!==drag.pid))return;drag.el.classList.remove("drag");if(drag.moved)pinSnd();drag=null;save()};
 addEventListener("pointerup",up);addEventListener("pointercancel",up);
 $("#rot").onclick=()=>{const f=findIt(sel);if(!f)return;f.it.r=f.it.r>=10?-10:f.it.r+5;drawBoard();save();blip(1800,6,.03,.12)};
