@@ -230,3 +230,13 @@ h2{font-size:clamp(28px,7vw,40px)}
 .rsz svg{width:16px;height:16px}
 .rsz::before{content:"";position:absolute;inset:-10px;border-radius:50%} /* bigger touch target */
 [dir=rtl] .rsz{cursor:nesw-resize}
+
+/* letter: optional email */
+.lmail{width:100%;max-width:420px;margin-top:14px}
+.lmail input[type=email]{width:100%;min-height:48px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,240,220,.18);background:rgba(255,240,220,.06);color:var(--paper);font-size:16px;text-align:center}
+.lmail input[type=email]::placeholder{color:var(--muted)}
+.lmail .small{margin:8px 0 0}
+.lmail a,.lstat a{color:var(--lamp)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.lstat{margin-top:10px}
+.lstat:empty{display:none}
