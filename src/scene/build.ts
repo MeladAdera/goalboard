@@ -14,7 +14,9 @@ export let scene:any,boardMat:any,frameMat:any;export const G:any={};
 export function ctex(w:any,h:any,draw:any,rep?:any):any{const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const x=new THREE.CanvasTexture(c);x.encoding=THREE.sRGBEncoding;x.anisotropy=8;if(rep){x.wrapS=x.wrapT=THREE.RepeatWrapping;x.repeat.set(rep[0],rep[1])}return x}
 export const HT=[];export function htex(w:any,h:any,draw:any):any{const x=ctex(w,h,draw);x._draw=draw;HT.push(x);return x}
 export function redrawHT(){for(const x of HT){const c=x.image,g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);x._draw(g,c.width,c.height);x.needsUpdate=true}}
-export function speck(g:any,w:any,h:any,n:any,cols:any,a:any,s?:any){for(let i=0;i<n;i++){g.globalAlpha=a*Math.random();g.fillStyle=cols[i%cols.length];const r=s*Math.random();g.beginPath();g.arc(Math.random()*w,Math.random()*h,r,0,7);g.fill()}g.globalAlpha=1}
+export { speck } from "../board/paint";
+import { speck } from "../board/paint";
+import { ageP, PHD } from "../board/examples";
 export function glowTex(c1:any,c2:any):any{return ctex(128,128,(g)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,c1);r.addColorStop(.25,c2);r.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=r;g.fillRect(0,0,128,128)})}
 export function mk(geo:any,mat:any,p?:any,sh=true):any{const m=new THREE.Mesh(geo,mat);if(p)m.position.set(...p);m.castShadow=sh;m.receiveShadow=true;scene.add(m);return m}
 export const MATS=[];export function std(o:any):any{const m=new THREE.MeshStandardMaterial(Object.assign({roughness:.85,metalness:0},o));MATS.push(m);return m}
@@ -83,54 +85,10 @@ export function build(R:any){
   const fr=mk(new THREE.BoxGeometry(.87,1.15,.006),frameMat,[BX,BY,-1.969]);
   boardMat=std({roughness:.92,color:"#ffffff"});
   G.board=mk(new THREE.PlaneGeometry(.84,1.12),boardMat,[BX,BY,-1.965],false);G.board.userData.hs="board";fr.userData.hs="board";
+  /* what is pinned on the cork (examples + the visitor's things): one transparent layer just in front of the board; its texture comes from corkLayer() */
+  G.corkLay=mk(new THREE.PlaneGeometry(CW,CH),std({transparent:true,depthWrite:false,roughness:.9}),[BX,BY,-1.9625],false);G.corkLay.visible=false;G.corkLay.userData.hs="board";
   /* soft glow behind the board */
   G.halo=new THREE.Mesh(new THREE.PlaneGeometry(2.3,2),new THREE.MeshBasicMaterial({map:glowTex("rgba(255,214,160,.9)","rgba(255,180,110,.35)"),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:0}));G.halo.position.set(BX,BY+.05,-1.995);scene.add(G.halo);
-  /* decorative paper, polaroids, pins and string around the board */
-  /* a lived-in wish wall: handwritten notes old and new, tickets, sketches, polaroids with captions */
-  const ink=(old)=>old?"rgba(92,62,40,.78)":"rgba(36,30,28,.88)";
-  const ageP=(g,w,h)=>{const v=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.25,w/2,h/2,Math.max(w,h)*.75);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(120,80,30,.32)");g.fillStyle=v;g.fillRect(0,0,w,h);speck(g,w,h,900,["#8a6a3a","#fff"],.12,1.4)};
-  const fold=(g,w,h,s)=>{g.save();g.globalCompositeOperation="destination-out";g.beginPath();g.moveTo(w,h-s);g.lineTo(w,h);g.lineTo(w-s,h);g.fill();g.restore();g.fillStyle="rgba(0,0,0,.14)";g.beginPath();g.moveTo(w-s,h);g.lineTo(w,h-s);g.lineTo(w-s-3,h-s-3);g.fill();g.fillStyle="#efe4cc";g.beginPath();g.moveTo(w-s,h);g.lineTo(w,h-s);g.lineTo(w-s,h-s);g.fill()};
-  const SK={house:(g,x,y)=>{g.beginPath();g.moveTo(x-22,y);g.lineTo(x,y-20);g.lineTo(x+22,y);g.moveTo(x-17,y-3);g.lineTo(x-17,y+20);g.lineTo(x+17,y+20);g.lineTo(x+17,y-3);g.moveTo(x-4,y+20);g.lineTo(x-4,y+8);g.lineTo(x+5,y+8);g.lineTo(x+5,y+20);g.stroke()},
-    heart:(g,x,y)=>{g.beginPath();g.moveTo(x,y+12);g.bezierCurveTo(x-22,y-4,x-10,y-18,x,y-6);g.bezierCurveTo(x+10,y-18,x+22,y-4,x,y+12);g.stroke()},
-    sun:(g,x,y)=>{g.beginPath();g.arc(x,y,8,0,7);g.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(x+Math.cos(a)*12,y+Math.sin(a)*12);g.lineTo(x+Math.cos(a)*17,y+Math.sin(a)*17);g.stroke()}g.beginPath();g.moveTo(x-30,y+30);g.lineTo(x-12,y+14);g.lineTo(x,y+24);g.lineTo(x+14,y+10);g.lineTo(x+32,y+30);g.stroke()}};
-  const paper=(o)=>htex(160,Math.round(160*o.r),(g,w,h)=>{g.fillStyle=o.bg;g.fillRect(0,0,w,h);if(o.lined){g.strokeStyle="rgba(110,140,180,.28)";g.lineWidth=1;for(let y=26;y<h;y+=17){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}}
-    o.old?ageP(g,w,h):speck(g,w,h,600,["#000","#fff"],.05,1);
-    g.fillStyle=ink(o.old);g.strokeStyle=ink(o.old);g.lineWidth=1.8;g.lineCap=g.lineJoin="round";g.textAlign="center";g.textBaseline="middle";
-    if(o.sk)SK[o.sk](g,w/2+(o.skx||0),h*(o.sky||.38));
-    if(o.t){g.direction=o.en?"ltr":"rtl";g.font=o.en?`600 ${o.fs||30}px Caveat, cursive`:`${o.fs||26}px "Aref Ruqaa", serif`;o.t.split("\n").forEach((l,i,a)=>g.fillText(l,w/2,h*(o.ty||.5)+(i-(a.length-1)/2)*(o.fs||26)*1.15))}
-    if(o.fold)fold(g,w,h,22)});
-  const ticket=(o)=>htex(220,96,(g,w,h)=>{g.fillStyle=o.bg;g.fillRect(0,0,w,h);ageP(g,w,h);g.save();g.globalCompositeOperation="destination-out";for(const x of[0,w])g.beginPath(),g.arc(x,h/2,10,0,7),g.fill();g.restore();
-    g.strokeStyle="rgba(90,50,30,.5)";g.setLineDash([3,4]);g.beginPath();g.moveTo(w*.72,6);g.lineTo(w*.72,h-6);g.stroke();g.setLineDash([]);g.fillStyle=o.ink;g.textBaseline="middle";g.textAlign="center";
-    g.font='500 11px "IBM Plex Mono", monospace';g.fillText(o.top,w*.36,20);g.font='700 22px "Playfair Display", serif';g.fillText(o.mid,w*.36,h/2+2);g.font='500 10px "IBM Plex Mono", monospace';g.fillText(o.bot,w*.36,h-18);g.save();g.translate(w*.86,h/2);g.rotate(-Math.PI/2);g.font='500 11px "IBM Plex Mono", monospace';g.fillText(o.stub,0,0);g.restore()});
-  const PHD=[(g,w,h)=>{const s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,"#f4b183");s.addColorStop(.45,"#f6d2a8");s.addColorStop(.55,"#5d7fa3");s.addColorStop(1,"#22344d");g.fillStyle=s;g.fillRect(0,0,w,h);g.fillStyle="#fff1d0";g.beginPath();g.arc(w*.6,h*.47,12,0,7);g.fill();g.fillStyle="#1b1410";g.beginPath();g.arc(w*.3,h*.68,5,0,7);g.arc(w*.38,h*.69,5,0,7);g.fill();g.fillRect(w*.27,h*.72,7,20);g.fillRect(w*.355,h*.73,7,19)},
-    (g,w,h)=>{g.fillStyle="#1d130d";g.fillRect(0,0,w,h);for(let i=0;i<22;i++){g.fillStyle=`rgba(255,${170+Math.random()*70},${80+Math.random()*80},${.35+Math.random()*.4})`;g.beginPath();g.arc(Math.random()*w,Math.random()*h,6+Math.random()*16,0,7);g.fill()}},
-    (g,w,h)=>{const s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,"#c9d9e6");s.addColorStop(1,"#f0e6d6");g.fillStyle=s;g.fillRect(0,0,w,h);for(const[c,y]of[["#8aa0b8",.55],["#5f7690",.68],["#3c4f63",.82]]){g.fillStyle=c;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=10)g.lineTo(x,h*y-Math.sin(x*.05+y*9)*12);g.lineTo(w,h);g.fill()}},
-    (g,w,h)=>{g.fillStyle="#e8d6bd";g.fillRect(0,0,w,h);g.fillStyle="#c49a6c";g.fillRect(0,h*.62,w,h);g.fillStyle="#f6efe4";g.beginPath();g.ellipse(w*.5,h*.62,30,9,0,0,7);g.fill();g.fillStyle="#6b3e22";g.beginPath();g.ellipse(w*.5,h*.6,22,6,0,0,7);g.fill();g.fillStyle="rgba(255,245,225,.6)";g.fillRect(w*.7,0,w*.3,h*.6)}];
-  const pola=(i,cap,old)=>htex(160,190,(g,w,h)=>{g.fillStyle=old?"#efe6d2":"#faf8f3";g.fillRect(0,0,w,h);g.save();g.translate(10,10);g.beginPath();g.rect(0,0,140,140);g.clip();g.filter="blur(1.5px)";PHD[i](g,140,140);g.filter="none";if(old){g.fillStyle="rgba(200,150,80,.22)";g.fillRect(0,0,140,140)}g.restore();old&&ageP(g,w,h);
-    g.fillStyle=ink(old);g.textAlign="center";g.textBaseline="middle";const en=/^[A-Za-z0-9 .'’]+$/.test(cap);g.direction=en?"ltr":"rtl";g.font=en?"600 24px Caveat, cursive":'20px "Aref Ruqaa", serif';g.fillText(cap,w/2,170)});
-  const pinCols=["#c0392b","#e6b84a","#3f7a8c","#7ea36b","#e8e2d6"];const pins=[];let lay=0;
-  const tapeM=std({color:"#efe0b8",transparent:true,opacity:.7,roughness:.9});
-  const deco=(w,hh,x,y,rz,tex,hold)=>{const grp=new THREE.Group();grp.position.set(x,y,-1.9625+(lay++)*.0007);grp.rotation.set(-.02+Math.random()*.04,(Math.random()-.5)*.08,rz);scene.add(grp);
-    const f=new THREE.Mesh(new THREE.PlaneGeometry(w,hh),new THREE.MeshStandardMaterial({map:tex,roughness:.9,transparent:true,alphaTest:.5}));MATS.push(f.material);f.castShadow=f.receiveShadow=true;grp.add(f);
-    if(hold=="tape"){const t=new THREE.Mesh(new THREE.PlaneGeometry(.05,.016),tapeM);t.position.set(0,hh/2-.002,.0008);t.rotation.z=(Math.random()-.5)*.4;grp.add(t);pins.push(null)}
-    else{const pc=pinCols[(pins.length*3)%pinCols.length];const pn=new THREE.Mesh(new THREE.SphereGeometry(.0085,14,10),std({color:pc,roughness:.35,metalness:.1}));pn.position.set((Math.random()-.5)*.02,hh/2-.016,.008);pn.castShadow=true;grp.add(pn);const wp=new THREE.Vector3();grp.updateMatrixWorld();pn.getWorldPosition(wp);pins.push(wp)}
-    return grp};
-  const R0=Math.random;Math.random=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
-  deco(.14,.166,-.665,2.07,.12,pola(0,"البحر ٢٠٢٤",true));
-  deco(.12,.105,-.585,1.86,-.17,paper({bg:"#f1e2b0",r:.875,old:true,t:"أتعلّم\nبيانو",fs:24,fold:true}));
-  deco(.155,.068,-.655,1.66,.23,ticket({bg:"#e9dcc0",ink:"#5a3424",top:"DAMASCUS → BEIRUT",mid:"Train 07",bot:"14 AUG 2019 · SEAT 12",stub:"No. 0457"}),"tape");
-  deco(.122,.145,-.575,1.43,-.05,pola(2,"يوماً ما",false));
-  deco(.105,.1,-.67,1.18,.11,paper({bg:"#fbf8f1",r:.95,lined:true,sk:"house",sky:.42,t:"بيتنا",ty:.82,fs:20}),"tape");
-  deco(.07,.065,-.44,2.21,.32,paper({bg:"#f6d97a",r:.93,t:"لا تنسى\nتتنفّس",fs:22}));
-  deco(.125,.1,.49,2.11,-.1,paper({bg:"#f4ecdc",r:.8,t:"ضحكة أمي",fs:26,fold:true}));
-  deco(.132,.157,.575,1.885,.15,pola(1,"ليلة العيد",false));
-  deco(.145,.064,.47,1.655,-.19,ticket({bg:"#efd7c4",ink:"#6b2a22",top:"CINEMA · ADMIT ONE",mid:"Row F · 9",bot:"SAT 21:30 · 2021",stub:"№ 118"}),"tape");
-  deco(.11,.11,.565,1.42,.06,paper({bg:"#f2d0c8",r:1,sk:"heart",sky:.36,t:"أسافر لحالي",ty:.75,fs:20}));
-  deco(.12,.142,.495,1.17,-.13,pola(3,"Sunday mornings",true));
-  deco(.1,.12,.605,1.19,.2,paper({bg:"#ece4d0",r:1.2,old:true,lined:true,sk:"sun",sky:.42,fold:true}));
-  Math.random=R0;
-  const twine=std({color:"#b5302c",roughness:.8});
-  for(const[a,b]of[[0,1],[7,9],[6,7]]){const A=pins[a],B=pins[b];if(!A||!B)continue;const M=A.clone().lerp(B,.5);M.z+=.004;M.y-=.03;const c=new THREE.CatmullRomCurve3([A,M,B]);const tb=new THREE.Mesh(new THREE.TubeGeometry(c,20,.0012,5),twine);tb.castShadow=true;scene.add(tb)}
   /* wall shelf to the left of the board */
   {const sx=-1.12,sy=1.4;mk(new THREE.BoxGeometry(.44,.026,.15),om2,[sx,sy,-1.925]);for(const dx of[-.15,.15])mk(new THREE.BoxGeometry(.02,.09,.1),std({color:"#2a1d15",metalness:.5,roughness:.5}),[sx+dx,sy-.055,-1.95]);
    mk(new THREE.BoxGeometry(.032,.21,.14),std({color:"#5b6f86",roughness:.8}),[sx-.17,sy+.118,-1.93]);

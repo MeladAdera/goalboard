@@ -10,6 +10,7 @@ import "./ui/word";
 import "./ui/editor";
 import "./ui/letter";
 import "./ui/midnight";
+import "./ui/shot";
 import { applyLang } from "./i18n";
 import { boot3D } from "./scene/stage";
 import { hydratePhotos } from "./state";

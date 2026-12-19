@@ -54,30 +54,43 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [x] **Me:** light fade-in uses real time (slow phones were fading in at half speed)
 - [x] **You:** check sharpness on your phone again: good
 - [x] **Me:** zoom in the room: pinch (phone), mouse wheel / +- keys (computer). Lens zoom toward the point under the fingers, up to ×4; labels hide; opening anything resets it
-- [ ] **You:** try zooming on your phone (desk, board, wall)
+- [x] **You:** try zooming on your phone (desk, board, wall): merged
+
+## 3b. Whole cork panel + photo (branch `step/whole-panel`)
+- [x] **Me:** editor switch «البورد / كل اللوحة»: in the whole-panel view you can pin things on the cork around the board and drag them between board and cork
+- [x] **Me:** the 12 ready-made examples are now normal items: move / remove each one, or «شيل الأمثلة الجاهزة» / «رجّع» all of them
+- [x] **Me:** examples drawn into one cork layer instead of ~40 separate 3D objects (fewer draw calls)
+- [x] **Me:** «صوّر» button in the editor: photo of the whole panel (2048px) or the board only, without the desk lamp in front
+- [x] **Me:** crop screen: as it is / story 9:16 / post 4:5 / square, drag + pinch to frame; Share (phone share sheet) or Save image
+- [x] **Me:** «قص وشارك» on the midnight screen too
+- [x] **Me:** fixed: after many items, items could cover the «شيل» bar
+- [x] **Me:** fixed: items on the cork were 1.7× too big; they stay inside the cork; editor starts below the back chip
+- [x] **Me:** resize: round handle on the corner of the selected item, drag out = bigger, in = smaller (×0.5 to ×2.2), same size in the room and the photo
+- [ ] **You:** try it on your phone (preview link), then merge
 
 ## Ideas for later (from you)
-- [ ] Use the whole cork panel around the board: the ready-made items become yours (move / remove / replace). Downsides discussed: smaller editor on phones, flatter look, bigger texture
 - [ ] **Me (next):** remove the freeze on first load: draw the room's textures once as image files instead of on the phone
 - [ ] **Me (next):** merge the remaining small static objects (~270 → fewer than 100 draw calls)
 - [ ] **Me (later):** self-host and subset the fonts (7 font families load from Google today)
 - [ ] **You:** test on a cheap Android phone and on an iPhone
 
 ## 4. Letter by email (Dec 24–25)
-- [ ] **You:** create free accounts on **Neon** (database) and **Resend** (email)
+- [ ] **You (before launch):** free account on **Neon** (database): enough to save letters at launch
+- [ ] **You (any time in 2027):** **Resend** account + your own domain (Resend only sends to other people from a verified domain)
 - [ ] **You:** paste the keys into Vercel, under Settings → Environment Variables (never in chat or code):
       `DATABASE_URL`, `RESEND_API_KEY`, `CRON_SECRET`, `MAIL_FROM`
 - [ ] **Me:** database table for letters (`db/schema.sql`)
 - [ ] **Me:** `api/letter.ts`: save a letter (with spam protection)
-- [ ] **Me:** `api/cron/send-letters.ts`: every day in December next year, send the letters that are due
+- [ ] **Me:** `api/cron/send-letters.ts`: every day, send the letters written one year ago (can be finished after launch: the first ones are due in Dec 2027)
 - [ ] **Me:** `api/letter-delete.ts`: link to delete your letter
-- [ ] **Me:** email field on the letter screen; text says "December {next year}"
+- [ ] **Me:** email field on the letter screen
+- [x] **Me:** letter text says "back to you in a year" (no month)
 - [ ] **Me:** privacy page (`public/privacy.html`)
 - [ ] **You + Me:** send a test letter to your own email and check it arrives
 
 ## 5. Sharing + analytics (Dec 26)
-- [ ] **Me:** "Share" button (phone share sheet goes to Instagram / WhatsApp)
-- [ ] **Me:** "Download" button only on devices that can't share
+- [x] **Me:** "Share" button (phone share sheet goes to Instagram / WhatsApp), done in 3b
+- [x] **Me:** "Download" button: Save image is always there, done in 3b
 - [ ] **Me:** cookie-free analytics: visits and each finished step
 - [ ] **You:** turn on Web Analytics in the Vercel dashboard
 
