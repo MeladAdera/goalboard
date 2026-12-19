@@ -75,14 +75,16 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [ ] **You:** test on a cheap Android phone and on an iPhone
 
 ## 4. Letter by email (Dec 24–25)
-- [ ] **You:** create free accounts on **Neon** (database) and **Resend** (email)
+- [ ] **You (before launch):** free account on **Neon** (database): enough to save letters at launch
+- [ ] **You (any time in 2027):** **Resend** account + your own domain (Resend only sends to other people from a verified domain)
 - [ ] **You:** paste the keys into Vercel, under Settings → Environment Variables (never in chat or code):
       `DATABASE_URL`, `RESEND_API_KEY`, `CRON_SECRET`, `MAIL_FROM`
 - [ ] **Me:** database table for letters (`db/schema.sql`)
 - [ ] **Me:** `api/letter.ts`: save a letter (with spam protection)
-- [ ] **Me:** `api/cron/send-letters.ts`: every day in December next year, send the letters that are due
+- [ ] **Me:** `api/cron/send-letters.ts`: every day, send the letters written one year ago (can be finished after launch: the first ones are due in Dec 2027)
 - [ ] **Me:** `api/letter-delete.ts`: link to delete your letter
-- [ ] **Me:** email field on the letter screen; text says "December {next year}"
+- [ ] **Me:** email field on the letter screen
+- [x] **Me:** letter text says "back to you in a year" (no month)
 - [ ] **Me:** privacy page (`public/privacy.html`)
 - [ ] **You + Me:** send a test letter to your own email and check it arrives
 
