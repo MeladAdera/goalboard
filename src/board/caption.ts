@@ -30,6 +30,6 @@ export async function captionize(url: string, cap: Caption): Promise<string> {
   let y = top + ls.length * lh;
   if (cap.word) { g.font = `500 ${36 * k}px Tajawal, sans-serif`; g.fillStyle = "#f6c57f"; g.fillText(cap.word, W / 2, y + 40 * k); y += 70 * k; }
   g.shadowBlur = 0; g.font = `500 ${26 * k}px Tajawal, sans-serif`; g.fillStyle = "rgba(233,214,184,.6)";
-  g.direction = "ltr"; g.fillText(`${SITE_NAME.ar} · ${SITE_NAME.en}`, W / 2, H - 56 * k);
+  g.direction = "ltr"; g.fillText(`${SITE_NAME.en} · ${SITE_NAME.ar}`, W / 2, H - 56 * k);
   return c.toDataURL("image/jpeg", .92);
 }

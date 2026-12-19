@@ -75,6 +75,14 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [x] **Me:** «عدّل» on the selection bar: word → word screen, wish → edit its text, quote → pick another
 - [ ] **You:** try it, then merge
 
+## 3d. Name, lights, music (branch `step/light-pull`)
+- [x] **Me:** name: **Hang It · غرفة الأمنيات** (page title, photo footer, privacy page, delete page)
+- [x] **Me:** removed «نموذج أولي» and the design-tool meta tag; real page description
+- [x] **Me:** lights come on one after another: lamp → room → string bulbs one by one → tree
+- [x] **Me:** soft original bell melody with a light sleigh-bell jingle instead of the room hiss + clock tick; button now says «موسيقى»
+- [ ] **You:** Vercel: rename the project to `hangit` (free hangit.vercel.app) and/or buy hangit.life / hangit.day
+- [ ] **You:** listen to the music on your phone, then merge
+
 ## Ideas for later (from you)
 - [ ] **Me (next):** remove the freeze on first load: draw the room's textures once as image files instead of on the phone
 - [ ] **Me (next):** merge the remaining small static objects (~270 → fewer than 100 draw calls)
