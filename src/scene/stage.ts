@@ -143,6 +143,6 @@ try{R=new THREE.WebGLRenderer({canvas:$("#gl"),antialias:true,preserveDrawingBuf
   cam=new THREE.PerspectiveCamera(55,1,.05,30);build(R);applyTier(R,G,tier0);
   const res0=startRes(tier0);R.setPixelRatio(res0);resize();
   wd=makeGovernor(tier0,res0,{res:r=>{R.setPixelRatio(r);resize()},tier:q=>{document.documentElement.dataset.q=String(q);applyTier(R,G,q);invalidate()}});
-  startDebug(()=>({R,scene,tier:wd.tier,ratio:R.getPixelRatio(),note:(lazy()?(sharp?"still, sharp":"moving"):"live")+"  zoom×"+zoom.toFixed(2)}));cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
+  startDebug(()=>({R,scene,tier:wd.tier,ratio:R.getPixelRatio(),note:(lazy()?(sharp?"still, sharp":"moving"):"live")+"  zoom×"+zoom.toFixed(2)}));cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();setInterval(()=>{G.tickClock?.();invalidate()},30000);try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
 catch(e){console.error(e);R=null;$("#light").onclick=()=>{lit=true;$("#intro").classList.add("gone");$("#dock").classList.add("on");toast(t("nogl"))};document.body.style.background="radial-gradient(ellipse at 50% 0%,#4b3829,#0c0806 70%)"}
 }

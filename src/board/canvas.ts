@@ -17,7 +17,6 @@ export async function boardCanvas(){try{await document.fonts.ready}catch(e){}con
   g.fillStyle=TT.bg;g.fillRect(0,0,W,H);for(let i=0;i<14000;i++){g.fillStyle=Math.random()<.5?TT.dot[0]:TT.dot[1];g.fillRect(Math.random()*W,Math.random()*H,3,3)}
   g.direction=L=="ar"?"rtl":"ltr";g.textAlign="center";g.textBaseline="middle";
   const hand=L=="ar"?'"Aref Ruqaa"':"Caveat";
-  g.save();g.translate(W/2,150);g.rotate(-.035);g.shadowColor="rgba(0,0,0,.25)";g.shadowBlur=18;g.shadowOffsetY=8;g.fillStyle="#f7eedd";g.fillRect(-300,-85,600,165);g.shadowColor="transparent";g.fillStyle="#2b1e15";g.font=`700 92px ${hand}`;g.fillText(S.word||"…",0,-14);g.font="500 34px Tajawal";g.fillStyle="#b98a86";g.fillText(t("year"),0,56);g.restore();
   await drawItems(g,S.items,W,H,S.items.some(i=>i.type=="ex")?makeExamples():null);
   return c}
 /** Draw board items (positions in % of W×H). `ex` = example canvases from makeExamples(), needed for type "ex". */
@@ -27,6 +26,7 @@ export async function drawItems(g,list,W,H,ex){const TT=th(),hand=L=="ar"?'"Aref
     if(it.type=="ex"){const e=ex&&ex[it.k];if(e){const w=e.w*PXM,h=e.h*PXM;g.shadowBlur=14;g.shadowOffsetY=7;g.drawImage(e.c,-w/2,-h/2,w,h);g.shadowColor="transparent";
       if(e.hold=="tape"){g.save();g.rotate(-.1);g.fillStyle="rgba(239,224,184,.78)";g.fillRect(-32,-h/2-12,64,22);g.restore()}
       else{g.shadowColor="rgba(0,0,0,.4)";g.shadowBlur=5;g.shadowOffsetY=4;g.fillStyle=e.pc;g.beginPath();g.arc(0,-h/2+20,11,0,7);g.fill();g.shadowColor="transparent";g.fillStyle="rgba(255,255,255,.5)";g.beginPath();g.arc(-3.5,-h/2+16.5,3.5,0,7);g.fill()}}}
+    else if(it.type=="word"){g.shadowColor="rgba(0,0,0,.25)";g.shadowBlur=18;g.shadowOffsetY=8;g.fillStyle="#f7eedd";g.fillRect(-300,-85,600,165);g.shadowColor="transparent";g.fillStyle="#2b1e15";g.font=`700 92px ${hand}`;g.fillText(S.word||"…",0,-14);g.font="500 34px Tajawal";g.fillStyle="#b98a86";g.fillText(t("year"),0,56)}
     else if(it.type=="deco"&&["bauble","cane","flake","star","holly","lights","merry"].includes(it.d)){const sc={bauble:.8,cane:.6,flake:.55,star:.6,holly:.5,lights:1,merry:.7}[it.d];g.scale(sc,sc);
       if(it.d=="bauble"){const gr=g.createRadialGradient(-30,-30,6,0,0,110);gr.addColorStop(0,"#ffd0d0");gr.addColorStop(.12,"#d1222f");gr.addColorStop(.6,"#a3111d");gr.addColorStop(1,"#4e050b");g.fillStyle=gr;g.beginPath();g.arc(0,20,100,0,7);g.fill();g.shadowColor="transparent";g.fillStyle="#d8b45e";g.fillRect(-24,-100,48,30);g.strokeStyle="#c9a24a";g.lineWidth=5;g.beginPath();g.arc(0,-104,16,Math.PI,0);g.stroke()}
       else if(it.d=="cane"){g.lineCap="round";g.lineWidth=70;g.strokeStyle="#fbf6ee";g.beginPath();g.moveTo(60,260);g.lineTo(60,-120);g.arc(-30,-120,90,0,Math.PI,true);g.lineTo(-120,-90);g.stroke();g.shadowColor="transparent";g.setLineDash([28,34]);g.lineWidth=70;g.strokeStyle="#c4161f";g.stroke();g.setLineDash([])}

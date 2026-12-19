@@ -17,8 +17,9 @@ const canShareFiles = () => {
 };
 
 /** Open the photo screen. `from` = which picture to start with. */
-export function openShot(from: "p" | "b" = "p") {
+export function openShot(from: "p" | "b" = "p", board?: string) {
   for (const k in cache) delete cache[k];
+  if (board) cache.b = board;
   box.classList.add("on");
   $("#cshare").style.display = canShareFiles() ? "" : "none";
   pick(from);
@@ -104,7 +105,7 @@ $("#csrc").onclick = (e: any) => { const b = e.target.closest("[data-s]"); if (b
 $("#cratio").onclick = (e: any) => { const b = e.target.closest("[data-r]"); if (b) setRatio(+b.dataset.r); };
 $("#cclose").onclick = close;
 $("#snap").onclick = () => openShot("p");
-$("#mshare").onclick = () => openShot("b");
+$("#mshare").onclick = () => openShot("b", ($("#shot") as HTMLImageElement).src || undefined);
 addEventListener("resize", () => { if (box.classList.contains("on")) setRatio(ratio); });
 // Escape closes this screen first (before the room's own Escape handling).
 addEventListener("keydown", (e) => { if (e.key == "Escape" && box.classList.contains("on")) { e.stopImmediatePropagation(); close(); } }, true);

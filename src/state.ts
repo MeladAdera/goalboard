@@ -10,6 +10,13 @@ if (!Array.isArray(S.cork)) S.cork = defaultCork();
 /** Every item: on the board and on the cork around it. */
 export const allItems = (): any[] => S.items.concat(S.cork);
 
+/** The word card is a normal board item (id 0, type "word") whose text is S.word. Adds it if missing. */
+export function ensureWordItem() {
+  if (!S.word || S.items.some((i: any) => i.type === "word")) return;
+  S.items.unshift({ id: 0, type: "word", x: 50, y: 10.4, r: -2, s: 1, z: 1 });
+}
+if (!S.wordGone) ensureWordItem();
+
 /**
  * Save to localStorage. Photo items are saved without their image data:
  * the image goes to IndexedDB under `pid`. If IndexedDB fails, the photo is kept inline (old behaviour).
@@ -39,6 +46,7 @@ export async function hydratePhotos() {
 export function removeItem(id: number) {
   const it = allItems().find((i: any) => i.id === id);
   if (it?.pid) delPhoto(it.pid);
+  if (it?.type === "word") S.wordGone = true;
   S.items = S.items.filter((i: any) => i.id !== id);
   S.cork = S.cork.filter((i: any) => i.id !== id);
 }

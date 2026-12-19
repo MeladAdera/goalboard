@@ -68,6 +68,13 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [x] **Me:** resize: round handle on the corner of the selected item, drag out = bigger, in = smaller (×0.5 to ×2.2), same size in the room and the photo
 - [ ] **You:** try it on your phone (preview link), then merge
 
+## 3c. Clock + word card (branch `step/clock-word`)
+- [x] **Me:** the clock shows the real date and time (clock screen, wall clock in the room, intro line); no fake midnight countdown
+- [x] **Me:** clock screen: a random year-end phrase (10 in Arabic, 10 in English) + "your word", written on the board photo with the site name
+- [x] **Me:** the word card is a normal piece: move, resize, tilt, remove; choosing a word again brings it back
+- [x] **Me:** «عدّل» on the selection bar: word → word screen, wish → edit its text, quote → pick another
+- [ ] **You:** try it, then merge
+
 ## Ideas for later (from you)
 - [ ] **Me (next):** remove the freeze on first load: draw the room's textures once as image files instead of on the phone
 - [ ] **Me (next):** merge the remaining small static objects (~270 → fewer than 100 draw calls)
