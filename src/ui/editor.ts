@@ -20,7 +20,7 @@ export function setFull(v){full=!!v;panel.classList.toggle("full",full);$("#o-bo
 /** Find an item and the list it lives in (S.items = on the board, S.cork = on the cork around it). */
 export function findIt(id){for(const l of[S.items,S.cork]){const it=l.find(i=>i.id===id);if(it)return{it,l}}return null}
 function exHTML(it){const m=exMeta(it.k);return`<div class="ex ${m.hold}" style="--pc:${m.pc};width:calc(var(--u)*${(m.w/.0084).toFixed(2)})"><img src="${exURL(it.k)}" alt="" draggable="false"></div>`}
-function itemEl(it){const d=document.createElement("div");d.className="it";d.dataset.id=it.id;d.style.left=it.x+"%";d.style.top=it.y+"%";d.style.setProperty("--r",it.r+"deg");d.style.setProperty("--s",String(it.s||1));d.style.zIndex=it.z||2;if(it.type=="word"){d.innerHTML='<div class="wcard ruqaa"></div>';const w=d.firstElementChild,sm=document.createElement("small");w.append(S.word||"…");sm.textContent=t("year");w.append(sm)}else d.innerHTML=it.type=="ex"?exHTML(it):itemHTML(it);
+function itemEl(it){const d=document.createElement("div");d.className="it";d.dataset.id=it.id;d.style.left=it.x+"%";d.style.top=it.y+"%";d.style.setProperty("--r",it.r+"deg");d.style.setProperty("--s",String(it.s||1));d.style.zIndex=it.z||2;if(it.type=="word"){d.innerHTML='<div class="wcard ruqaa"><span class="pin"></span></div>';const w=d.firstElementChild,sm=document.createElement("small");w.append(S.word||"…");sm.textContent=t("year");w.append(sm)}else d.innerHTML=it.type=="ex"?exHTML(it):itemHTML(it);
   if(it.type=="note"||it.type=="quote")d.firstElementChild.append(it.text);
   if(it.isNew){d.classList.add("drop");delete it.isNew}
   return d}

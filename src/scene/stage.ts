@@ -60,17 +60,36 @@ export async function updateBoardTex(){if(!boardMat)return;const sc=!wd?1:[.6,.8
 export const LV:any={spot:0,fill:0,amb:.06,fl:0,glow:0};export const LT:any={spot:0,fill:0,amb:.06,fl:0,glow:0};
 /* lights come on one after another: lamp, then the room, then the string bulbs one by one, then the tree */
 let waveT=-1;const waving=()=>waveT>=0&&!!clock&&clock.elapsedTime-waveT<3.2;
-export function lightUp(){lit=true;Object.assign(LT,{spot:3.4,fill:.55});blip(900,3,.08,.3);thump();invalidate();
-  setTimeout(()=>{LT.amb=.32;invalidate()},450);
-  setTimeout(()=>{LT.fl=.55;LT.glow=.9;waveT=clock?clock.elapsedTime:-1;invalidate()},900);
-  $("#intro").classList.add("gone");setTimeout(()=>{$("#dock").classList.add("on");drawLabels();toast(touch?t("hintTouch"):t("hint"))},1600)}
-$("#light").onclick=lightUp;
+/** Camera position that shows the word card exactly where the paper of the first screen is (`r` = its box on the page). */
+function wordShot(r){const inB=S.items.find(i=>i.type=="word"),it=inB||S.cork.find(i=>i.type=="word");if(!it||!r||!r.width)return null;
+  const W=inB?P.BW:P.W,H=inB?P.BH:P.H,x=P.BX+(it.x/100-.5)*W,y=P.BY-(it.y/100-.5)*H,z=-1.97,th=tanHalf(1);
+  const d=600/1080*P.BW*(it.s||1)*innerWidth/r.width/(2*th*cam.aspect);   // the card is 600 of the board's 1080 px
+  const nx=(r.left+r.width/2)/innerWidth*2-1,ny=1-(r.top+r.height/2)/innerHeight*2,cx=x-nx*d*th*cam.aspect,cy=y-ny*d*th;
+  return[new THREE.Vector3(cx,cy,z+d),new THREE.Vector3(cx,cy,z)]}
+/** True while the camera pulls back from the word card: no labels over it. */
+let arriving=false;
+const frames=n=>new Promise<void>(r=>{const f=()=>n--?requestAnimationFrame(f):r();f()});
+/**
+ * Leave the first screen. With the paper's box: start close on the word card, then pull back while
+ * the lights come on. Without it (skipped, or reduced motion): just fade into the room.
+ */
+export async function lightUp(r?){if(lit)return;
+  const intro=$("#intro"),leave=()=>{intro.classList.add("gone");intro.inert=true;(document.activeElement as any)?.blur?.()},arrive=()=>{$("#dock").classList.add("on");drawLabels()};
+  if(!R){lit=true;leave();arrive();toast(t("nogl"));return}
+  await updateBoardTex();const sh=still?null:wordShot(r);lit=true;setPaused(false);
+  Object.assign(LT,{spot:3.4,fill:.55});const late=sh?700:0;
+  if(sh){LV.spot=LT.spot;LV.fill=LT.fill;LV.amb=LT.amb=.3;arriving=true;flyT={p0:sh[0],p1:sh[0],l0:sh[1],l1:sh[1],t:0,dur:1e9,hold:false}}else{blip(900,3,.08,.3);thump()}
+  invalidate();await frames(3);leave();   // the room is drawn behind before the paper fades
+  setTimeout(()=>{LT.amb=.32;invalidate()},450+late);
+  setTimeout(()=>{LT.fl=.55;LT.glow=.9;waveT=clock?clock.elapsedTime:-1;invalidate()},900+late);
+  const done=()=>{arriving=false;arrive();toast(touch?t("hintTouch"):t("hint"))};
+  if(sh)setTimeout(()=>{fly(null,done);flyT.dur=2.6},550);else setTimeout(done,1600)}
 
 /* labels */
 export function drawLabels(){const el=$("#labels");el.innerHTML=HS.map(k=>`<button class="lb${lit?" on":""}${S.done[k]?" done":""}" data-hs="${k}"><i></i>${t("hs")[k]} <small>${t("hsd")[k]}</small></button>`).join("")}
 export const ANCH:any={candle:[-.55,1.0,-1.6],board:[-.05,2.33,-1.95],letter:[.05,.86,-1.52],clock:[-1.25,2.13,-1.98]};
 export const v3=new THREE.Vector3();
-export function placeLabels(){if(!lit)return;const vis=!cur&&!flyT?.hold&&zoom<1.25;$$(".lb").forEach(b=>{const a=ANCH[b.dataset.hs];v3.set(a[0],a[1],a[2]).project(cam);const x=(v3.x*.5+.5)*innerWidth,y=(-v3.y*.5+.5)*innerHeight;const ok=vis&&v3.z<1&&x>30&&x<innerWidth-30&&y>60&&y<innerHeight-90;b.style.transform=`translate(${x}px,${y}px)`;b.classList.toggle("on",ok)})}
+export function placeLabels(){if(!lit)return;const vis=!cur&&!arriving&&!flyT?.hold&&zoom<1.25;$$(".lb").forEach(b=>{const a=ANCH[b.dataset.hs];v3.set(a[0],a[1],a[2]).project(cam);const x=(v3.x*.5+.5)*innerWidth,y=(-v3.y*.5+.5)*innerHeight;const ok=vis&&v3.z<1&&x>30&&x<innerWidth-30&&y>60&&y<innerHeight-90;b.style.transform=`translate(${x}px,${y}px)`;b.classList.toggle("on",ok)})}
 
 /* controls */
 export let pd=null;const ray=HAS?new THREE.Raycaster():null,mv=HAS?new THREE.Vector2():null;
@@ -142,12 +161,14 @@ export async function panelShot(){await updateBoardTex();if(!R)return panel2D();
   c2.position.set(P.BX,P.BY,-1.984+d);c2.lookAt(P.BX,P.BY,-1.984);return shoot(c2,W,H)}
 export function resize(){if(R){R.setSize(innerWidth,innerHeight,false);setCamHome();invalidate()}}
 addEventListener("resize",resize);
+/** Draw a few frames behind the first screen (so everything is compiled), then rest until the visitor comes in. */
+async function warmUp(){await updateBoardTex();await frames(3);if(!lit)setPaused(true)}
 export function boot3D(){
 const tier0=detectTier();document.documentElement.dataset.q=String(tier0);
 try{R=new THREE.WebGLRenderer({canvas:$("#gl"),antialias:true,preserveDrawingBuffer:false});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputEncoding=THREE.sRGBEncoding;
   cam=new THREE.PerspectiveCamera(55,1,.05,30);build(R);applyTier(R,G,tier0);
   const res0=startRes(tier0);R.setPixelRatio(res0);resize();
   wd=makeGovernor(tier0,res0,{res:r=>{R.setPixelRatio(r);resize()},tier:q=>{document.documentElement.dataset.q=String(q);applyTier(R,G,q);invalidate()}});
-  startDebug(()=>({R,scene,tier:wd.tier,ratio:R.getPixelRatio(),note:(lazy()?(sharp?"still, sharp":"moving"):"live")+"  zoom×"+zoom.toFixed(2)}));cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();setInterval(()=>{G.tickClock?.();invalidate()},30000);try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
-catch(e){console.error(e);R=null;$("#light").onclick=()=>{lit=true;$("#intro").classList.add("gone");$("#dock").classList.add("on");toast(t("nogl"))};document.body.style.background="radial-gradient(ellipse at 50% 0%,#4b3829,#0c0806 70%)"}
+  startDebug(()=>({R,scene,tier:wd.tier,ratio:R.getPixelRatio(),note:(lazy()?(sharp?"still, sharp":"moving"):"live")+"  zoom×"+zoom.toFixed(2)}));cam.position.copy(homePos);lookCur.copy(homeLook);initControls();loop();warmUp();setInterval(()=>{G.tickClock?.();invalidate()},30000);try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
+catch(e){console.error(e);R=null;document.body.style.background="radial-gradient(ellipse at 50% 0%,#4b3829,#0c0806 70%)"}
 }

@@ -79,9 +79,11 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [x] **Me:** name: **Hang It · غرفة الأمنيات** (page title, photo footer, privacy page, delete page)
 - [x] **Me:** removed «نموذج أولي» and the design-tool meta tag; real page description
 - [x] **Me:** lights come on one after another: lamp → room → string bulbs one by one → tree
-- [x] **Me:** soft original bell melody with a light sleigh-bell jingle instead of the room hiss + clock tick; button now says «موسيقى»
+- [x] **Me:** tried bell music; you preferred the original room sound, so it stays
 - [ ] **You:** Vercel: rename the project to `hangit` (free hangit.vercel.app) and/or buy hangit.life / hangit.day
-- [ ] **You:** listen to the music on your phone, then merge
+- [x] **Me:** new first screen «أول دبوس»: write a word, push the pin, the camera pulls back and it hangs in the room (the old screen is in commit 2814cdd)
+- [x] **Me:** first screen no longer waits for the fonts or the 3D room; the room loads behind it
+- [ ] **You:** try the first screen on your phone (typing, the pin, how smooth the pull-back is), then merge
 
 ## Ideas for later (from you)
 - [ ] **Me (next):** remove the freeze on first load: draw the room's textures once as image files instead of on the phone

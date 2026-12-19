@@ -7,7 +7,8 @@
 <meta name="description" content="غرفة دافية لآخر السنة: ودّع سنتك، علّق أحلامك على البورد، واكتب رسالة بتوصلك بعد سنة. Hang It: a cozy end-of-year room for your vision board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&family=Caveat:wght@500;700&family=Amiri:ital,wght@0,700;1,400&family=Playfair+Display:ital,wght@0,800;1,600&family=IBM+Plex+Mono:wght@500&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+<!-- not render-blocking: the first screen must not wait for the fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&family=Caveat:wght@500;700&family=Amiri:ital,wght@0,700;1,400&family=Playfair+Display:ital,wght@0,800;1,600&family=IBM+Plex+Mono:wght@500&family=Fredoka:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 </head>
 <body>
 
@@ -18,12 +19,19 @@
   <button class="chip" id="lang">English</button>
 </div>
 
-<div id="intro">
-  <div class="clk" dir="ltr"></div>
-  <h1 class="ruqaa" data-t="t0">الليلة الأخيرة من </h1>
-  <p class="sub" data-t="p0">غرفة صغيرة، وشجرة عيد، وشمعة، وسنة عم تخلص. ضوّيها، وخود وقتك.</p>
-  <button class="go" id="light" data-t="b0">ضوّي الغرفة</button>
-</div>
+<!-- First screen: a blank paper on cork. Plain HTML/CSS so it shows before the 3D room has loaded (src/ui/pin.ts). -->
+<form id="intro" autocomplete="off" novalidate>
+  <p class="brand" dir="ltr">Hang It</p>
+  <h1 class="ruqaa" id="i-t"></h1>
+  <div class="ipap" id="ipap">
+    <input id="iword" class="ruqaa" maxlength="16" enterkeyhint="done" aria-labelledby="i-t" aria-describedby="i-e">
+    <small id="i-y" data-t="year"></small>
+    <button type="submit" class="ipin" id="ipin" tabindex="-1" aria-hidden="true"><i class="ndl"></i><i class="hd"></i></button>
+  </div>
+  <p class="ierr" id="i-e" role="alert"></p>
+  <button type="submit" class="go" id="light"></button>
+  <button type="button" class="ghost" id="i-skip" data-t="iSkip"></button>
+</form>
 <div id="hint" role="status"></div>
 
 <div id="labels"></div>
@@ -115,6 +123,6 @@
 <button class="chip back" id="back"><span data-t="back">رجوع للغرفة</span></button>
 
 
-<script type="module" src="/src/main.ts"></script>
+<script type="module" src="/src/entry.ts"></script>
 </body>
 </html>
