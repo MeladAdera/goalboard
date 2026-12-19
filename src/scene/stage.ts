@@ -26,7 +26,7 @@ let sharp=false,lastMove=0;const SHARP=Math.min(devicePixelRatio,2);
 /** Something changed the picture (resize, board, overlay closed...): draw a fresh frame. */
 export function invalidate(){sharp=false}
 const lazy=()=>!!wd&&(wd.tier===0||wd.res<maxRes(wd.tier));
-const moving=()=>Math.abs(tzoom-zoom)>.002||!!pd||(!!flyT&&flyT.t<1)||Math.abs(tyaw-yaw)>.0008||Math.abs(tpitch-pitch)>.0008||(G.giftF||0)>0||flare>0||Object.keys(LT).some(k=>Math.abs(LT[k]-LV[k])>.03*Math.max(LT[k],.1));
+const moving=()=>Math.abs(tzoom-zoom)>.002||!!pd||(!!flyT&&flyT.t<1)||Math.abs(tyaw-yaw)>.0008||Math.abs(tpitch-pitch)>.0008||(G.giftF||0)>0||flare>0||waving()||Object.keys(LT).some(k=>Math.abs(LT[k]-LV[k])>.03*Math.max(LT[k],.1));
 function setRes(r){if(R.getPixelRatio()!==r){R.setPixelRatio(r);resize()}}
 document.addEventListener("visibilitychange",()=>wd?.reset());
 export function flareUp(){flare=1}
@@ -58,7 +58,11 @@ export async function updateBoardTex(){if(!boardMat)return;const sc=!wd?1:[.6,.8
 
 /* lighting state */
 export const LV:any={spot:0,fill:0,amb:.06,fl:0,glow:0};export const LT:any={spot:0,fill:0,amb:.06,fl:0,glow:0};
-export function lightUp(){lit=true;Object.assign(LT,{spot:3.4,fill:.55,amb:.32,fl:.55,glow:.9});blip(900,3,.08,.3);thump();
+/* lights come on one after another: lamp, then the room, then the string bulbs one by one, then the tree */
+let waveT=-1;const waving=()=>waveT>=0&&!!clock&&clock.elapsedTime-waveT<3.2;
+export function lightUp(){lit=true;Object.assign(LT,{spot:3.4,fill:.55});blip(900,3,.08,.3);thump();invalidate();
+  setTimeout(()=>{LT.amb=.32;invalidate()},450);
+  setTimeout(()=>{LT.fl=.55;LT.glow=.9;waveT=clock?clock.elapsedTime:-1;invalidate()},900);
   $("#intro").classList.add("gone");setTimeout(()=>{$("#dock").classList.add("on");drawLabels();toast(touch?t("hintTouch"):t("hint"))},1600)}
 $("#light").onclick=lightUp;
 
@@ -108,10 +112,11 @@ export function loop(){requestAnimationFrame(loop);if(paused&&!flyT){clock.getDe
   {const ei=.04+LV.amb*1.1;for(const m of MATS)m.envMapIntensity=ei}
   G.halo.material.opacity=LV.glow*.42;{const k=Math.min(1,LV.spot/3);G.inner.color.setRGB(.23+k*.77,.17+k*.67,.11+k*.45)}
   (G.steam||[]).forEach(o=>{const f=(tm*.18+o.o)%1;o.s.position.y=.878+f*.16;o.s.position.x=-.36+Math.sin(tm+o.o*6)*.012*f;o.s.scale.setScalar(.04+f*.07);o.s.material.opacity=Math.sin(f*Math.PI)*.16*Math.min(1,LV.amb*4)});
-  {const c=G.tlPts.geometry.attributes.color,ph=G.tlPh;for(let i=0;i<ph.length;i++){const v=LV.glow*(.55+.45*Math.max(0,Math.sin(tm*2.3+ph[i])))*(1+G.giftF);c.setXYZ(i,v,v,v)}c.needsUpdate=true}
-  G.star.material.emissiveIntensity=LV.glow*.9;G.starGlow.material.opacity=LV.glow*(.7+.15*Math.sin(tm*1.4));G.treeL.intensity=LV.fl*1.25*(1+G.giftF);
+  const treeF=waveT<0?1:Math.min(1,Math.max(0,(tm-waveT-1.5)/.8)),bulbF=i=>waveT<0?1:Math.min(1,Math.max(0,((tm-waveT)*12-i)/2.5));
+  {const c=G.tlPts.geometry.attributes.color,ph=G.tlPh;for(let i=0;i<ph.length;i++){const v=treeF*LV.glow*(.55+.45*Math.max(0,Math.sin(tm*2.3+ph[i])))*(1+G.giftF);c.setXYZ(i,v,v,v)}c.needsUpdate=true}
+  G.star.material.emissiveIntensity=treeF*LV.glow*.9;G.starGlow.material.opacity=treeF*LV.glow*(.7+.15*Math.sin(tm*1.4));G.treeL.intensity=treeF*LV.fl*1.25*(1+G.giftF);
   if(G.snow.visible){const a=G.snow.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-G.snowV[i]*dt;if(y<.88)y=2.12;a.setY(i,y);a.setZ(i,a.getZ(i)+Math.sin(tm+i)*.0004)}a.needsUpdate=true}
-  G.bulbs.forEach(o=>{const v=LV.glow*(.75+.25*Math.sin(tm*1.7+o.ph));o.s.material.opacity=v;o.b.material.color.setRGB(.3+v*.7,.25+v*.65,.18+v*.5)});
+  G.bulbs.forEach((o,i)=>{const v=bulbF(i)*LV.glow*(.75+.25*Math.sin(tm*1.7+o.ph));o.s.material.opacity=v;o.b.material.color.setRGB(.3+v*.7,.25+v*.65,.18+v*.5)});
   flare=Math.max(0,flare-dt*.5);const n=still?1:.85+Math.sin(tm*9)*.06+Math.sin(tm*23)*.04+(Math.random()-.5)*.08;
   G.candle.intensity=(1.1+flare*2.5)*n;G.flame.scale.set(.022*(1+flare),.045*n*(1+flare*1.4),1);G.cGlow.material.opacity=.5*n+flare*.4;
   if(Math.abs(tzoom-zoom)>1e-4){zoom+=(tzoom-zoom)*Math.min(1,Math.min(.25,raw)*8);if(Math.abs(tzoom-zoom)<1e-4)zoom=tzoom;applyFov()}
