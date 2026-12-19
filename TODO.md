@@ -75,17 +75,17 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [ ] **You:** test on a cheap Android phone and on an iPhone
 
 ## 4. Letter by email (Dec 24–25)
-- [ ] **You (before launch):** free account on **Neon** (database): enough to save letters at launch
+- [ ] **You (before launch):** Vercel → goalboard → Storage → Create Database → **Neon** (free). It adds `DATABASE_URL` by itself
 - [ ] **You (any time in 2027):** **Resend** account + your own domain (Resend only sends to other people from a verified domain)
 - [ ] **You:** paste the keys into Vercel, under Settings → Environment Variables (never in chat or code):
       `DATABASE_URL`, `RESEND_API_KEY`, `CRON_SECRET`, `MAIL_FROM`
-- [ ] **Me:** database table for letters (`db/schema.sql`)
-- [ ] **Me:** `api/letter.ts`: save a letter (with spam protection)
+- [x] **Me:** database table for letters (`db/schema.sql`; the API also creates it by itself)
+- [x] **Me:** `api/letter.ts`: save a letter (email check, 5000 chars max, hidden bot field, 5 per hour per visitor, re-sealing replaces the old one)
 - [ ] **Me:** `api/cron/send-letters.ts`: every day, send the letters written one year ago (can be finished after launch: the first ones are due in Dec 2027)
-- [ ] **Me:** `api/letter-delete.ts`: link to delete your letter
-- [ ] **Me:** email field on the letter screen
+- [x] **Me:** `api/letter-delete.ts`: link to delete your letter (shown under the letter after sealing)
+- [x] **Me:** optional email field on the letter screen; if saving fails the letter is not sealed and the text stays
 - [x] **Me:** letter text says "back to you in a year" (no month)
-- [ ] **Me:** privacy page (`public/privacy.html`)
+- [x] **Me:** privacy page (`public/privacy.html`, Arabic + English)
 - [ ] **You + Me:** send a test letter to your own email and check it arrives
 
 ## 5. Sharing + analytics (Dec 26)
