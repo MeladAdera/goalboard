@@ -21,9 +21,7 @@ p.setDefaultTimeout(150000);
 await p.goto(url, { waitUntil: "domcontentloaded" });
 await p.waitForSelector("#dock button", { state: "attached" });
 await step("first screen: empty word is refused", async () => { await p.click("#light"); if (!(await p.textContent("#i-e")).trim()) throw new Error("no message"); });
-await step("first screen: write, pin, arrive in the room", async () => { await p.fill("#iword", "نمو"); // the pin never stops bobbing, so tap its head by position like a finger would
-  const h = await p.evaluate(() => { const r = document.querySelector("#ipin").getBoundingClientRect(); return [r.left + 8, r.top - 28]; }); await p.mouse.click(h[0], h[1]);
-  await p.waitForSelector("#intro.in", { state: "attached", timeout: 60000 }); await p.waitForSelector("#intro.gone", { state: "attached", ...T }); await p.waitForSelector("#dock.on", T); });
+await step("first screen: write, the paper flies in, arrive in the room", async () => { await p.fill("#iword", "نمو"); await p.click("#light"); await p.waitForSelector("#intro.gone", { state: "attached", ...T }); await p.waitForSelector("#dock.on", T); });
 if (errs.length) { console.log(errs.join("\n")); await b.close(); process.exit(1); } // nothing else can work without getting in
 await step("candle", async () => { await open("candle", "o-fare"); await p.fill("#fare", "خوف"); await p.click("#burn"); await p.waitForSelector("#o-fare.on", { state: "hidden", ...T }); });
 await step("board opens with the word already on it", async () => { await open("board", "o-board"); if (!(await p.textContent("#board .wcard")).includes("نمو")) throw new Error("no word card"); });
@@ -65,7 +63,7 @@ await step("english", async () => { await p.click("#lang"); const h = await p.te
 await step("saved", async () => { const s = await p.evaluate(() => JSON.parse(localStorage.getItem("wishroom2"))); if (!s.done.candle || !s.done.board || !s.done.letter || !s.done.clock || s.items.length !== 5 || s.cork.length !== 12) throw new Error(JSON.stringify(s.done) + " items=" + s.items.length); });
 await step("start over", async () => { await p.click("#again"); await p.waitForTimeout(500); const s = await p.evaluate(() => JSON.parse(localStorage.getItem("wishroom2"))); if (s.items.length || s.word || s.theme !== "cork") throw new Error(JSON.stringify(s)); });
 await step("skip without writing", async () => { await p.evaluate(() => localStorage.clear()); await p.reload(); await p.click("#i-skip"); await p.waitForSelector("#dock.on", T); if (await p.locator("#board .wcard").count()) throw new Error("word card without a word"); });
-await step("coming back: word already pinned, walk in", async () => { await p.evaluate(() => { const s = JSON.parse(localStorage.getItem("wishroom2") || "{}"); localStorage.setItem("wishroom2", JSON.stringify({ ...s, word: "سفر", wordGone: false, items: [{ id: 0, type: "word", x: 50, y: 10.4, r: -2, s: 1, z: 1 }] })); }); await p.reload(); if ((await p.inputValue("#iword")) !== "سفر") throw new Error("word not shown"); await p.click("#light"); await p.waitForSelector("#dock.on", T); });
+await step("coming back: straight in through the window", async () => { await p.evaluate(() => { const s = JSON.parse(localStorage.getItem("wishroom2") || "{}"); localStorage.setItem("wishroom2", JSON.stringify({ ...s, word: "سفر", wordGone: false, items: [{ id: 0, type: "word", x: 50, y: 10.4, r: -2, s: 1, z: 1 }] })); }); await p.reload(); if (!(await p.locator("#intro.back").count())) throw new Error("not recognised"); await p.click("#light"); await p.waitForSelector("#dock.on", T); });
 console.log(errs.length ? "\nERRORS:\n" + errs.join("\n") : "\nALL GOOD, no errors");
 await b.close();
 process.exit(errs.length ? 1 : 0);

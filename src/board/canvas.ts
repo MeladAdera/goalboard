@@ -13,11 +13,13 @@ export function loadImg(src){return new Promise(r=>{const i=new Image();i.onload
 export function wrap(c,tx,max,lh,x,y){const w=tx.split(" "),ls=[];let l="";for(const x2 of w){const tt=l?l+" "+x2:x2;if(c.measureText(tt).width>max&&l){ls.push(l);l=x2}else l=tt}ls.push(l);const h=ls.length*lh;ls.forEach((s,i)=>c.fillText(s,x,y-h/2+lh*(i+.5)));return h}
 export function pin(g,y,id,col){g.fillStyle=col||pinC(id);g.beginPath();g.arc(0,y+4,20,0,7);g.fill();g.fillStyle="rgba(255,255,255,.5)";g.beginPath();g.arc(-6,y-2,6,0,7);g.fill()}
 export function tape(g,y){g.save();g.rotate(-.07);g.fillStyle="rgba(240,215,160,.75)";g.fillRect(-90,y-24,180,46);g.restore()}
+/** True while the word is still on its way in as a paper plane: the board is drawn without it. */
+let noWord=false;export function hideWord(v){noWord=v}
 export async function boardCanvas(){try{await document.fonts.ready}catch(e){}const W=1080,H=1440,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),TT=th();
   g.fillStyle=TT.bg;g.fillRect(0,0,W,H);for(let i=0;i<14000;i++){g.fillStyle=Math.random()<.5?TT.dot[0]:TT.dot[1];g.fillRect(Math.random()*W,Math.random()*H,3,3)}
   g.direction=L=="ar"?"rtl":"ltr";g.textAlign="center";g.textBaseline="middle";
   const hand=L=="ar"?'"Aref Ruqaa"':"Caveat";
-  await drawItems(g,S.items,W,H,S.items.some(i=>i.type=="ex")?makeExamples():null);
+  await drawItems(g,noWord?S.items.filter(i=>i.type!="word"):S.items,W,H,S.items.some(i=>i.type=="ex")?makeExamples():null);
   return c}
 /** Draw board items (positions in % of W×H). `ex` = example canvases from makeExamples(), needed for type "ex". */
 export async function drawItems(g,list,W,H,ex){const TT=th(),hand=L=="ar"?'"Aref Ruqaa"':"Caveat";g.direction=L=="ar"?"rtl":"ltr";g.textAlign="center";g.textBaseline="middle";

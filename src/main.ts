@@ -13,9 +13,8 @@ import { boot3D } from "./scene/stage";
 import { hydratePhotos } from "./state";
 
 // Photos live in IndexedDB: load them before the first draw (gives up after 2 s).
-export const ready = hydratePhotos().finally(() => {
+export const ready = hydratePhotos().catch(() => {}).then(() => {
   applyLang();
-  boot3D();
+  return boot3D(); // resolves once the room has been drawn behind the first screen
 });
-export { lightUp } from "./scene/stage";
-export { setWord } from "./ui/word";
+export { lightUp, prepare } from "./scene/stage";

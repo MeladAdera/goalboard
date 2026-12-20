@@ -83,7 +83,9 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [ ] **You:** Vercel: rename the project to `hangit` (free hangit.vercel.app) and/or buy hangit.life / hangit.day
 - [x] **Me:** new first screen «أول دبوس»: write a word, push the pin, the camera pulls back and it hangs in the room (the old screen is in commit 2814cdd)
 - [x] **Me:** first screen no longer waits for the fonts or the 3D room; the room loads behind it
-- [ ] **You:** try the first screen on your phone (typing, the pin, how smooth the pull-back is), then merge
+- [x] **Me:** second first screen on `step/paper-plane`: the paper folds into a plane and flies through a cabin window into the room
+- [ ] **You:** try both first screens on your phone (`step/first-pin`, `step/paper-plane`) and choose one
+- [ ] **You:** confirm the source and licence of the cabin picture (`src/assets/cabin.webp`) before it goes to `main`
 
 ## Ideas for later (from you)
 - [ ] **Me (next):** remove the freeze on first load: draw the room's textures once as image files instead of on the phone

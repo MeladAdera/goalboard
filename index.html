@@ -19,15 +19,11 @@
   <button class="chip" id="lang">English</button>
 </div>
 
-<!-- First screen: a blank paper on cork. Plain HTML/CSS so it shows before the 3D room has loaded (src/ui/pin.ts). -->
+<!-- First screen: a window at night and a paper to write on. Shows before the 3D room has loaded (src/ui/plane.ts). -->
 <form id="intro" autocomplete="off" novalidate>
-  <p class="brand" dir="ltr">Hang It</p>
-  <h1 class="ruqaa" id="i-t"></h1>
-  <div class="ipap" id="ipap">
-    <input id="iword" class="ruqaa" maxlength="16" enterkeyhint="done" aria-labelledby="i-t" aria-describedby="i-e">
-    <small id="i-y" data-t="year"></small>
-    <button type="submit" class="ipin" id="ipin" tabindex="-1" aria-hidden="true"><i class="ndl"></i><i class="hd"></i></button>
-  </div>
+  <canvas id="night" aria-hidden="true"></canvas><div class="flakes" aria-hidden="true"></div>
+  <div class="ihead"><p class="brand" dir="ltr">Hang It</p><h1 class="ruqaa" id="i-t"></h1></div>
+  <div class="ipap" id="ipap"><input id="iword" class="ruqaa" maxlength="16" enterkeyhint="done" aria-labelledby="i-t" aria-describedby="i-e"></div>
   <p class="ierr" id="i-e" role="alert"></p>
   <button type="submit" class="go" id="light"></button>
   <button type="button" class="ghost" id="i-skip" data-t="iSkip"></button>
