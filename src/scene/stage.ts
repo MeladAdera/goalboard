@@ -60,7 +60,11 @@ export async function updateBoardTex(){if(!boardMat)return;const sc=!wd?1:[.6,.8
 export const LV:any={spot:0,fill:0,amb:.06,fl:0,glow:0};export const LT:any={spot:0,fill:0,amb:.06,fl:0,glow:0};
 export function lightUp(){lit=true;Object.assign(LT,{spot:3.4,fill:.55,amb:.32,fl:.55,glow:.9});blip(900,3,.08,.3);thump();
   $("#intro").classList.add("gone");setTimeout(()=>{$("#dock").classList.add("on");drawLabels();toast(touch?t("hintTouch"):t("hint"))},1600)}
-$("#light").onclick=lightUp;
+/** Step one of the intro: only the tree (lights + star) glows, the room stays dark. */
+export function lightTree(){Object.assign(LT,{glow:.9,fl:.15,amb:.09});blip(2400,8,.05,.15)}
+/* The intro button lights the tree first, then the room. */
+let treeLit=false;
+$("#light").onclick=()=>{if(!treeLit){treeLit=true;lightTree();const b=$("#light");b.dataset.t="b0b";b.textContent=t("b0b");return}lightUp()};
 
 /* labels */
 export function drawLabels(){const el=$("#labels");el.innerHTML=HS.map(k=>`<button class="lb${lit?" on":""}${S.done[k]?" done":""}" data-hs="${k}"><i></i>${t("hs")[k]} <small>${t("hsd")[k]}</small></button>`).join("")}
@@ -144,5 +148,5 @@ try{R=new THREE.WebGLRenderer({canvas:$("#gl"),antialias:true,preserveDrawingBuf
   const res0=startRes(tier0);R.setPixelRatio(res0);resize();
   wd=makeGovernor(tier0,res0,{res:r=>{R.setPixelRatio(r);resize()},tier:q=>{document.documentElement.dataset.q=String(q);applyTier(R,G,q);invalidate()}});
   startDebug(()=>({R,scene,tier:wd.tier,ratio:R.getPixelRatio(),note:(lazy()?(sharp?"still, sharp":"moving"):"live")+"  zoom×"+zoom.toFixed(2)}));cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
-catch(e){console.error(e);R=null;$("#light").onclick=()=>{lit=true;$("#intro").classList.add("gone");$("#dock").classList.add("on");toast(t("nogl"))};document.body.style.background="radial-gradient(ellipse at 50% 0%,#4b3829,#0c0806 70%)"}
+catch(e){console.error(e);R=null;let tapped=false;$("#light").onclick=()=>{if(!tapped){tapped=true;const b=$("#light");b.dataset.t="b0b";b.textContent=t("b0b");return}lit=true;$("#intro").classList.add("gone");$("#dock").classList.add("on");toast(t("nogl"))};document.body.style.background="radial-gradient(ellipse at 50% 0%,#4b3829,#0c0806 70%)"}
 }

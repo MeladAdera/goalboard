@@ -7,7 +7,7 @@ import { board, drag } from "../ui/editor";
 import { midnight } from "../ui/midnight";
 import { show } from "../ui/overlays";
 
-export const en={sound:"Room sounds",t0:"The last night of {Y}",p0:"A small room, a Christmas tree, a candle, and a year coming to an end. Turn on the light, and take your time.",b0:"Turn on the light",hint:"Drag to look around, scroll to zoom in, click anything that glows",hintTouch:"Swipe to look around, pinch to zoom, tap anything that glows",
+export const en={sound:"Room sounds",t0:"The last night of {Y}",p0:"A small room, a Christmas tree, a candle, and a year coming to an end. Turn on the light, and take your time.",b0:"Light the tree",b0b:"Turn on the light",hint:"Drag to look around, scroll to zoom in, click anything that glows",hintTouch:"Swipe to look around, pinch to zoom, tap anything that glows",
 t1:"What will you leave behind?",p1:"A fear, a habit, a hurt, something that no longer fits you. Write it, and let the candle take it.",ph1:"I'm leaving behind…",b1:"Let it go",afterFare:"Lighter already. The board on the wall is next",
 t2:"One word for {N}",p2:"The word you'll come back to when you feel lost. It goes at the top of your board.",ph2:"Or write your own",b2:"Pin it to the board",
 empty:"Add your first photo or wish below, then drag it anywhere",rot:"Tilt",front:"To front",del:"Remove",tphoto:"Photos",tlib:"Library",tnote:"Wish",tquote:"Quote",b3:"Hang it on the wall",afterBoard:"There it is on the wall. The envelope is waiting when you're ready",
