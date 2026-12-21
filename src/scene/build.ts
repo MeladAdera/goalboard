@@ -255,10 +255,10 @@ export function build(R:any){
    TR.forEach((t,i)=>{const k=Math.round(t.r*Math.PI*2/.055);for(let j=0;j<k;j++){const y=t.b+rnd(.03,.18);P.push(at(i*.4+(j+rnd(0,.6))/k*Math.PI*2,onT(t,y)+(Math.random()<.35?-.002:.005),y))}});
    const n=P.length,bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.0055,6,6),new THREE.MeshBasicMaterial({color:"#efcf98"}),n),M=new THREE.Matrix4(),pp=new Float32Array(n*3);
    P.forEach((p,i)=>{pp.set([p.x,p.y,p.z],i*3);M.makeTranslation(p.x,p.y,p.z);bulbs.setMatrixAt(i,M)});
-   bulbs.instanceMatrix.needsUpdate=true;bulbs.receiveShadow=true;scene.add(bulbs);
+   bulbs.instanceMatrix.needsUpdate=true;bulbs.receiveShadow=true;scene.add(bulbs);G.tbulbs=bulbs;
    const gg=new THREE.BufferGeometry();gg.setAttribute("position",new THREE.BufferAttribute(pp,3));gg.setAttribute("color",new THREE.BufferAttribute(new Float32Array(n*3),3));
    G.tlPts=new THREE.Points(gg,new THREE.PointsMaterial({map:G.warm,size:.045,vertexColors:true,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));scene.add(G.tlPts);
-   G.tlPh=Float32Array.from({length:n},()=>Math.random()*6);G.tlK=Float32Array.from({length:n},()=>rnd(.4,.85))}
+   G.tlPh=Float32Array.from({length:n},()=>Math.random()*6);G.tlK=Float32Array.from({length:n},()=>rnd(.4,.85));G.tlH=Float32Array.from(P,p=>(p.y-.16)/1.7)}
   const ss=new THREE.Shape();for(let i=0;i<10;i++){const rr=i%2?.032:.075,a=i*Math.PI/5+Math.PI/2;i?ss.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):ss.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}
   G.star=mk(new THREE.ExtrudeGeometry(ss,{depth:.012,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:2}),new THREE.MeshStandardMaterial({color:"#e6c06a",metalness:.8,roughness:.3,emissive:"#ffb84d",emissiveIntensity:0}),[tx,1.98,tz],false);
   G.starGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:G.warm,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));G.starGlow.scale.set(.4,.4,1);G.starGlow.position.set(tx,1.99,tz+.02);scene.add(G.starGlow);

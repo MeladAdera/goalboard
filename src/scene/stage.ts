@@ -26,7 +26,7 @@ let sharp=false,lastMove=0;const SHARP=Math.min(devicePixelRatio,2);
 /** Something changed the picture (resize, board, overlay closed...): draw a fresh frame. */
 export function invalidate(){sharp=false}
 const lazy=()=>!!wd&&(wd.tier===0||wd.res<maxRes(wd.tier));
-const moving=()=>Math.abs(tzoom-zoom)>.002||!!pd||(!!flyT&&flyT.t<1)||Math.abs(tyaw-yaw)>.0008||Math.abs(tpitch-pitch)>.0008||(G.giftF||0)>0||flare>0||Object.keys(LT).some(k=>Math.abs(LT[k]-LV[k])>.03*Math.max(LT[k],.1));
+const moving=()=>Math.abs(tzoom-zoom)>.002||!!pd||(!!flyT&&flyT.t<1)||Math.abs(tyaw-yaw)>.0008||Math.abs(tpitch-pitch)>.0008||(G.giftF||0)>0||flare>0||(G.treeT0!=null&&clock.elapsedTime-G.treeT0<3.5)||Object.keys(LT).some(k=>Math.abs(LT[k]-LV[k])>.03*Math.max(LT[k],.1));
 function setRes(r){if(R.getPixelRatio()!==r){R.setPixelRatio(r);resize()}}
 document.addEventListener("visibilitychange",()=>wd?.reset());
 export function flareUp(){flare=1}
@@ -48,20 +48,24 @@ export function zoomAt(nx,ny,f){if(cur||!lit||(flyT&&!flyT.hold))return;const z0
   tzoom=z1;clampLook()}
 export const lookCur=HAS?new THREE.Vector3():null;
 export function setCamHome(){const a=innerWidth/innerHeight;cam.aspect=a;baseFov=a<.8?66:a<1.2?58:48;applyFov();homePos.set(0,1.42,a<.8?1.55:1.25)}
-export const FOCUS={candle:[[-.48,1.05,-1.05],[-.55,.86,-1.62]],board:[[-.05,1.64,-.62],[-.05,1.64,-1.97]],boardView:[[-.05,1.6,-.25],[-.05,1.55,-1.97]],letter:[[.07,1.15,-1.15],[.05,.78,-1.54]],clock:[[-1.0,1.85,-1.2],[-1.25,1.92,-1.98]]};
+export const FOCUS={candle:[[-.48,1.05,-1.05],[-.55,.86,-1.62]],board:[[-.05,1.64,-.62],[-.05,1.64,-1.97]],boardView:[[-.05,1.6,-.25],[-.05,1.55,-1.97]],letter:[[.07,1.15,-1.15],[.05,.78,-1.54]],clock:[[-1.0,1.85,-1.2],[-1.25,1.92,-1.98]],tree:[[.3,1.3,.85],[1.5,1.0,-1.42]]};
 export function fly(k,cb?){if(!R){cb&&cb();return}tzoom=1;const p0=cam.position.clone(),l0=lookCur.clone();let p1,l1;
   if(k&&FOCUS[k]){p1=new THREE.Vector3(...FOCUS[k][0]);l1=new THREE.Vector3(...FOCUS[k][1]);if(cam.aspect<.8&&k=="board")p1.z+=.55;if(cam.aspect<.8&&k=="boardView")p1.z+=.6}else{p1=homePos.clone();l1=homeLook.clone();tyaw=tpitch=0}
-  flyT={p0,l0,p1,l1,t:0,dur:k?1.4:1.2,cb,hold:k=="boardView"}}
+  flyT={p0,l0,p1,l1,t:0,dur:k=="tree"?2.2:k?1.4:1.2,cb,hold:k=="boardView"||k=="tree"}}
 export const ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2;
 export async function updateBoardTex(){if(!boardMat)return;const sc=!wd?1:[.6,.8,1][wd.tier]??1;const[c,k]=await Promise.all([boardCanvas(),corkLayer(sc)]);if(boardMat.map)boardMat.map.dispose();const x=new THREE.CanvasTexture(c);x.encoding=THREE.sRGBEncoding;x.anisotropy=8;boardMat.map=x;boardMat.needsUpdate=true;frameMat.color.set(th().fr);
   const lm=G.corkLay.material;if(lm.map)lm.map.dispose();lm.map=null;if(k){const y=new THREE.CanvasTexture(k);y.encoding=THREE.sRGBEncoding;y.anisotropy=8;lm.map=y}lm.needsUpdate=true;G.corkLay.visible=!!k;invalidate()}
 
 /* lighting state */
-export const LV:any={spot:0,fill:0,amb:.06,fl:0,glow:0};export const LT:any={spot:0,fill:0,amb:.06,fl:0,glow:0};
-export function lightUp(){lit=true;Object.assign(LT,{spot:3.4,fill:.55,amb:.32,fl:.55,glow:.9});blip(900,3,.08,.3);thump();
+/* glow = tree lights + star, wl = wall string lights + lamp halo, tr = extra warm light spilling from the tree (intro only) */
+export const LV:any={spot:0,fill:0,amb:.06,fl:0,glow:0,wl:0,tr:0};export const LT:any={spot:0,fill:0,amb:.06,fl:0,glow:0,wl:0,tr:0};
+export function lightUp(){lit=true;Object.assign(LT,{spot:3.4,fill:.55,amb:.32,fl:.55,glow:.9,wl:.9,tr:0});if(G.treeT0==null)G.treeT0=-99;if(flyT?.hold)fly(null);blip(900,3,.08,.3);thump();
   $("#intro").classList.add("gone");setTimeout(()=>{$("#dock").classList.add("on");drawLabels();toast(touch?t("hintTouch"):t("hint"))},1600)}
 /** Step one of the intro: only the tree (lights + star) glows, the room stays dark. */
-export function lightTree(){Object.assign(LT,{glow:.9,fl:.15,amb:.09});blip(2400,8,.05,.15)}
+/* The camera turns to the tree (2.2 s); as it arrives, the lights come on in a wave from the bottom
+   to the top (G.treeT0 drives it in the loop), then the star flares. Only the tree glows. */
+export function lightTree(){$("#intro").classList.add("tree");blip(2400,8,.05,.15);
+  fly("tree",()=>{if(G.treeT0!=null)return;G.treeT0=clock.elapsedTime;LV.glow=LT.glow=.9;LT.tr=1.1;invalidate()})}   // runs when the camera arrives (once)
 /* The intro button lights the tree first, then the room. */
 let treeLit=false;
 $("#light").onclick=()=>{if(!treeLit){treeLit=true;lightTree();const b=$("#light");b.dataset.t="b0b";b.textContent=t("b0b");return}lightUp()};
@@ -110,12 +114,14 @@ export function loop(){requestAnimationFrame(loop);if(paused&&!flyT){clock.getDe
   G.bulbGlow.material.opacity=Math.min(1,LV.spot/5)*flick;G.bulb.material.color.set(LV.spot>1?"#fff3d6":"#3a2c20");
   G.giftF=Math.max(0,(G.giftF||0)-dt*.4);
   {const ei=.04+LV.amb*1.1;for(const m of MATS)m.envMapIntensity=ei}
-  G.halo.material.opacity=LV.glow*.42;{const k=Math.min(1,LV.spot/3);G.inner.color.setRGB(.23+k*.77,.17+k*.67,.11+k*.45)}
+  G.halo.material.opacity=LV.wl*.42;{const k=Math.min(1,LV.spot/3);G.inner.color.setRGB(.23+k*.77,.17+k*.67,.11+k*.45)}
   (G.steam||[]).forEach(o=>{const f=(tm*.18+o.o)%1;o.s.position.y=.878+f*.16;o.s.position.x=-.36+Math.sin(tm+o.o*6)*.012*f;o.s.scale.setScalar(.04+f*.07);o.s.material.opacity=Math.sin(f*Math.PI)*.16*Math.min(1,LV.amb*4)});
-  {const c=G.tlPts.geometry.attributes.color,ph=G.tlPh;for(let i=0;i<ph.length;i++){const v=LV.glow*(.55+.45*Math.max(0,Math.sin(tm*2.3+ph[i])))*(1+G.giftF)*G.tlK[i];c.setXYZ(i,v,v,v)}c.needsUpdate=true}
-  G.star.material.emissiveIntensity=LV.glow*.9;G.starGlow.material.opacity=LV.glow*(.7+.15*Math.sin(tm*1.4));G.treeL.intensity=LV.fl*1.25*(1+G.giftF);
+  const tc=G.treeT0==null?-1:tm-G.treeT0,cl=x=>Math.max(0,Math.min(1,x)),sw=cl((tc-1.45)*3),pop=tc>1.45&&tc<2.6?Math.sin(Math.PI*(tc-1.45)/1.15):0;   // tc: seconds since the tree lit
+  G.tbulbs.material.color.setRGB(.23+.71*cl(tc*.7)*LV.glow/.9,.17+.64*cl(tc*.7)*LV.glow/.9,.11+.49*cl(tc*.7)*LV.glow/.9);
+  {const c=G.tlPts.geometry.attributes.color,ph=G.tlPh;for(let i=0;i<ph.length;i++){const v=LV.glow*(.55+.45*Math.max(0,Math.sin(tm*2.3+ph[i])))*(1+G.giftF)*G.tlK[i]*cl((tc*.8-G.tlH[i])*5);c.setXYZ(i,v,v,v)}c.needsUpdate=true}
+  G.star.material.emissiveIntensity=LV.glow*.9*sw*(1+pop*1.5);G.starGlow.material.opacity=LV.glow*sw*(.7+.15*Math.sin(tm*1.4)+pop*.3);G.starGlow.scale.setScalar(.4*(1+pop*.9));G.treeL.intensity=(LV.fl*1.25+LV.tr*cl(tc*.7))*(1+G.giftF);
   if(G.snow.visible){const a=G.snow.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-G.snowV[i]*dt;if(y<.88)y=2.12;a.setY(i,y);a.setZ(i,a.getZ(i)+Math.sin(tm+i)*.0004)}a.needsUpdate=true}
-  G.bulbs.forEach(o=>{const v=LV.glow*(.75+.25*Math.sin(tm*1.7+o.ph));o.s.material.opacity=v;o.b.material.color.setRGB(.3+v*.7,.25+v*.65,.18+v*.5)});
+  G.bulbs.forEach(o=>{const v=LV.wl*(.75+.25*Math.sin(tm*1.7+o.ph));o.s.material.opacity=v;o.b.material.color.setRGB(.3+v*.7,.25+v*.65,.18+v*.5)});
   flare=Math.max(0,flare-dt*.5);const n=still?1:.85+Math.sin(tm*9)*.06+Math.sin(tm*23)*.04+(Math.random()-.5)*.08;
   G.candle.intensity=(1.1+flare*2.5)*n;G.flame.scale.set(.022*(1+flare),.045*n*(1+flare*1.4),1);G.cGlow.material.opacity=.5*n+flare*.4;
   if(Math.abs(tzoom-zoom)>1e-4){zoom+=(tzoom-zoom)*Math.min(1,Math.min(.25,raw)*8);if(Math.abs(tzoom-zoom)<1e-4)zoom=tzoom;applyFov()}

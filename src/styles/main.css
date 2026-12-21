@@ -22,6 +22,10 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,label:focus-visi
 .tag{position:fixed;bottom:6px;inset-inline:0;text-align:center;font-size:11px;color:rgba(233,214,184,.5);pointer-events:none;z-index:7;margin:0}
 #intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 22px 13dvh;background:linear-gradient(0deg,rgba(8,5,3,.85),rgba(8,5,3,.2) 55%,transparent);transition:opacity 1.6s}
 #intro.gone{opacity:0;pointer-events:none}
+/* «ضوّي الشجرة»: the text steps aside so the tree is the only thing lit */
+#intro .clk,#intro h1,#intro .sub{transition:opacity 1.2s}
+#intro.tree .clk,#intro.tree h1,#intro.tree .sub{opacity:0}
+#intro.tree{background:linear-gradient(0deg,rgba(8,5,3,.55),transparent 35%)}
 .clk{font:22px Caveat,cursive;color:var(--muted)}
 h1,h2{font-weight:700;line-height:1.15;margin:0 0 10px;color:var(--paper)}
 h1{font-size:clamp(38px,9vw,60px)}
