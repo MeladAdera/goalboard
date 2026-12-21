@@ -68,6 +68,13 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [x] **Me:** resize: round handle on the corner of the selected item, drag out = bigger, in = smaller (×0.5 to ×2.2), same size in the room and the photo
 - [ ] **You:** try it on your phone (preview link), then merge
 
+## 3c-0. A nicer, more real tree (same branch `step/xmas-intro`)
+- [ ] **Me — 1, branches:** fir-branch "cards" (painted on a canvas, transparent around the needles) in whorls around the trunk, drooping at the bottom, instead of 7 smooth cones; one instanced mesh (1 draw call); a darker inner cone fills the gaps
+- [ ] **Me — 2, lights:** ~150 bulbs on a loose, uneven wire, some tucked inside the branches; small warm colour + size differences; nearby branches get warmer; soft bloom on strong phones only
+- [ ] **Me — 3, ornaments:** caps + hooks, mixed sizes and finishes (glossy glass / matte / glitter gold), a few teardrops and candy canes, hung on branch tips without overlapping; a loose bead garland
+- [ ] **Me — 4 (if time):** basket or wooden crate for the trunk, a nicer star
+- [ ] **You:** check each one on your phone with `?debug` (FPS must not drop)
+
 ## 3c. Christmas intro + «ابعت معايدة» (branch `step/xmas-intro`)
 Before the room lights up: the tree lights up first, then Santa's sleigh flies across with bells and a greeting, then «ضوّي الغرفة».
 - [ ] **You:** decide the bells: (a) ring once on the «ضوّي الشجرة» tap even when room sounds are off (my pick), or (b) only when «أصوات الغرفة» is on

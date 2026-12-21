@@ -1,6 +1,7 @@
 // @ts-nocheck: long procedural drawing code, typed later. Names were checked by tsc before this line was added.
 // Ported from the single-file prototype (prototype/index.html). Typing is loose for now.
 import * as THREE from "three";
+import { BufferGeometryUtils } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { on } from "../audio";
 import { th } from "../board/themes";
 import { YR, fillYears } from "../config";
@@ -202,19 +203,62 @@ export function build(R:any){
   const sk=mk(new THREE.CylinderGeometry(.48,.5,.012,48),std({color:"#efe6d6",roughness:1}),[tx,.006,tz],false);
   for(let i=0;i<7;i++){const r=.52*(1-i/7.6)+.04,y=.36+i*.22;const c=mk(new THREE.ConeGeometry(r,.4,44,3),std({map:needle,color:"#7fa07a",roughness:.95}),[tx,y,tz]);c.rotation.y=i*1.3;c.scale.y=1+Math.random()*.06}
   const env=y=>.56*(1-(y-.22)/1.75)+.03;
-  const om=[std({color:"#b3141f",metalness:.55,roughness:.22}),std({color:"#d4af5a",metalness:.9,roughness:.25}),std({color:"#efe9dc",metalness:.5,roughness:.2})];
-  /* 36 ornaments as 3 instanced meshes (one per material): 3 draw calls instead of 36 */
-  {const ob=om.map(m=>{const im=new THREE.InstancedMesh(new THREE.SphereGeometry(1,20,16),m,12);im.castShadow=true;im.receiveShadow=true;im.count=0;scene.add(im);return im}),M=new THREE.Matrix4(),q=new THREE.Quaternion();
-   for(let i=0;i<36;i++){const y=.3+Math.random()*1.45,a=Math.random()*Math.PI*2,r=env(y)*.9,rad=.022+Math.random()*.014,im=ob[i%3];M.compose(new THREE.Vector3(tx+Math.cos(a)*r,y-.03,tz+Math.sin(a)*r),q,new THREE.Vector3(rad,rad,rad));im.setMatrixAt(im.count++,M)}
-   ob.forEach(im=>im.instanceMatrix.needsUpdate=true)}
-  /* 80 tree lights: bulbs as one instanced mesh, glows as one point cloud whose per-point
-     brightness (vertex colour, additive blend) twinkles. 2 draw calls instead of 160. */
-  {const n=80,bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.0075,6,6),new THREE.MeshBasicMaterial({color:"#fff1c8"}),n),M=new THREE.Matrix4(),pp=new Float32Array(n*3);
-   for(let i=0;i<n;i++){const k=i/n,y=.3+k*1.48,a=k*Math.PI*2*9,r=env(y)*.97;pp.set([tx+Math.cos(a)*r,y,tz+Math.sin(a)*r],i*3);M.makeTranslation(pp[i*3],y,pp[i*3+2]);bulbs.setMatrixAt(i,M)}
+  /* Tree decorations, "classic warm luxury": champagne gold leads, burgundy as an accent, antique
+     bronze and warm ivory for variety. Everything is placed on the surface of the tree's 7 tiers
+     (the tree itself is not changed), mostly on the side the camera sees, at different depths
+     (some tucked into the needles, some in front) and never overlapping. All instanced: ~16 draw calls. */
+  const TR=[...Array(7)].map((_,i)=>({r:.52*(1-i/7.6)+.04,b:.36+i*.22-.2}));      // radius + bottom height of each tier (0.4 tall)
+  const onT=(t,y)=>t.r*(1-(y-t.b)/.4);                                              // radius of a tier's surface at height y
+  const at=(a,r,y)=>new THREE.Vector3(tx+Math.cos(a)*r,y,tz+Math.sin(a)*r);
+  const aF=Math.atan2(1.25-tz,-tx),rnd=(a,b)=>a+Math.random()*(b-a);                // aF: the side of the tree facing the camera
+  {const CH="#c9a66b",WINE="#762d32",BRZ="#806044",IVO="#e8dcc5";
+   const mt={chM:std({color:CH,metalness:.75,roughness:.32}),chS:std({color:CH,metalness:.35,roughness:.6}),wine:std({color:WINE,metalness:.3,roughness:.42}),
+     brz:std({color:BRZ,metalness:.8,roughness:.45}),ivo:std({color:IVO,metalness:.1,roughness:.35}),vel:std({color:WINE,roughness:.85}),cap:std({color:"#a8875a",metalness:.85,roughness:.35})};
+   /* the renderer outputs sRGB, so hex colours are read as linear and come out lighter: convert these
+      so the palette looks like the given hex codes (burgundy stays deep wine, not pink) */
+   Object.values(mt).forEach((m:any)=>m.color.convertSRGBToLinear());
+   const U=BufferGeometryUtils;
+   const lathe=(pts)=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),16);
+   const G2={ball:new THREE.SphereGeometry(1,20,16),
+     drop:lathe([...Array(13)].map((_,i)=>{const t=i/12;return[Math.max(.001,Math.sin(Math.PI*t**1.6))*.62,t*2.4-1.4]})),   // teardrop, tip down
+     bell:lathe([[.001,-.85],[.95,-.85],[1,-.75],[.78,-.35],[.6,.25],[.42,.75],[.001,.85]]),
+     star:(()=>{const sh=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?.42:1,a=i*Math.PI/5+Math.PI/2;i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
+       const g=new THREE.ExtrudeGeometry(sh,{depth:.18,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:1});g.center();return g})(),
+     bow:(()=>{const part=(g,x,y,rz,sx,sy,sz)=>{g.scale(sx,sy,sz);g.rotateZ(rz);g.translate(x,y,0);return g.toNonIndexed()};   // velvet bow: 2 loops, a knot, 2 tails
+       return U.mergeBufferGeometries([part(new THREE.TorusGeometry(.42,.17,6,14),-.48,.1,.35,1,.62,.6),part(new THREE.TorusGeometry(.42,.17,6,14),.48,.1,-.35,1,.62,.6),
+         part(new THREE.SphereGeometry(.2,8,6),0,.05,0,1,1,.8),part(new THREE.BoxGeometry(.2,.8,.08),-.22,-.5,-.35,1,1,1),part(new THREE.BoxGeometry(.2,.8,.08),.22,-.5,.35,1,1,1)])})()};
+   const pool:any={},inst=(g,m)=>{const k=g+"|"+m;if(!pool[k]){const im=new THREE.InstancedMesh(G2[g],mt[m],40);im.count=0;im.castShadow=true;im.receiveShadow=true;scene.add(im);pool[k]=im}return pool[k]};
+   /* [shape, material, how many, size from, size to, depth 0 = tucked in .. 1 = in front, has a cap] */
+   const KIND=[["ball","chM",11,.022,.034,.6,1],["ball","chS",9,.02,.032,.5,1],["ball","wine",7,.018,.029,.6,1],["ball","brz",5,.016,.025,.4,1],["ball","ivo",4,.015,.023,.5,1],
+     ["drop","chM",4,.016,.021,.7,1],["drop","brz",2,.015,.019,.7,1],["bell","chM",3,.017,.022,.6,0],["bell","brz",2,.016,.02,.6,0],["star","chM",6,.02,.027,.5,0],["bow","vel",10,.036,.046,.35,0]];
+   const placed:any[]=[],M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),S=new THREE.Vector3(),caps=inst("ball","cap");
+   const wsum=TR.reduce((a,t)=>a+t.r,0),pickT=()=>{let x=Math.random()*wsum;for(const t of TR){x-=t.r;if(x<=0)return t}return TR[0]};
+   for(const[g,m,n,s0,s1,dep,cap]of KIND)for(let c=0;c<n;c++)for(let tr=0;tr<60;tr++){
+     const t=pickT(),s=rnd(s0,s1)*(.8+t.r*.45),y=rnd(t.b+.035,t.b+.17),a=Math.random()<.78?aF+rnd(-1.5,1.5):rnd(0,Math.PI*2);
+     const p=at(a,onT(t,y)+s*(dep+rnd(-.25,.25)),y);if(placed.some(o=>o.p.distanceTo(p)<(o.s+s)*1.15+.012))continue;placed.push({p,s});
+     e.set(rnd(-.12,.12),Math.PI/2-a,rnd(-.15,.15));q.setFromEuler(e);const im=inst(g,m);M.compose(p,q,S.set(s,s,s));im.setMatrixAt(im.count++,M);
+     if(cap){const top=g=="drop"?1:.97;M.compose(p.clone().setY(p.y+s*top),q,S.set(s*.3,s*.26,s*.3));caps.setMatrixAt(caps.count++,M)}
+     break}
+   Object.values(pool).forEach((im:any)=>im.instanceMatrix.needsUpdate=true);
+   /* delicate champagne bead garland: not on every tier the same way. Each tier gets its own number of
+      swags, phase, sag and uneven anchor heights, so the swags drift a little like a real draped strand. */
+   const beads:any[]=[];
+   TR.slice(0,6).forEach((t,i)=>{const k=3+Math.floor(Math.random()*3),ph=rnd(0,Math.PI*2),hs=[...Array(k)].map(()=>t.b+rnd(.1,.15));
+     for(let j=0;j<k;j++){const h0=hs[j],h1=hs[(j+1)%k],sag=rnd(.04,.075),len=t.r*Math.PI*2/k,nb=Math.round(len/.016);
+       for(let m2=0;m2<nb;m2++){const u=m2/nb,y=h0+(h1-h0)*u-sag*Math.sin(Math.PI*u);beads.push(at(ph+(j+u)/k*Math.PI*2,onT(t,y)+.005,y))}}});
+   const bm=new THREE.InstancedMesh(new THREE.SphereGeometry(.0042,6,4),std({color:new THREE.Color("#d8bd86").convertSRGBToLinear(),metalness:.7,roughness:.35}),beads.length);
+   beads.forEach((p,i)=>{M.compose(p,q.identity(),S.set(1,1,1));bm.setMatrixAt(i,M)});bm.instanceMatrix.needsUpdate=true;bm.receiveShadow=true;scene.add(bm)}
+  /* fairy lights: small warm bulbs spread over each tier at uneven heights, about a third tucked into
+     the needles, each with its own brightness (G.tlK). Bulbs as one instanced mesh, glows as one point
+     cloud whose per-point brightness (vertex colour, additive blend) twinkles: 2 draw calls. */
+  {const P:any[]=[];
+   TR.forEach((t,i)=>{const k=Math.round(t.r*Math.PI*2/.055);for(let j=0;j<k;j++){const y=t.b+rnd(.03,.18);P.push(at(i*.4+(j+rnd(0,.6))/k*Math.PI*2,onT(t,y)+(Math.random()<.35?-.002:.005),y))}});
+   const n=P.length,bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.0055,6,6),new THREE.MeshBasicMaterial({color:"#efcf98"}),n),M=new THREE.Matrix4(),pp=new Float32Array(n*3);
+   P.forEach((p,i)=>{pp.set([p.x,p.y,p.z],i*3);M.makeTranslation(p.x,p.y,p.z);bulbs.setMatrixAt(i,M)});
    bulbs.instanceMatrix.needsUpdate=true;bulbs.receiveShadow=true;scene.add(bulbs);
    const gg=new THREE.BufferGeometry();gg.setAttribute("position",new THREE.BufferAttribute(pp,3));gg.setAttribute("color",new THREE.BufferAttribute(new Float32Array(n*3),3));
-   G.tlPts=new THREE.Points(gg,new THREE.PointsMaterial({map:G.warm,size:.075,vertexColors:true,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));scene.add(G.tlPts);
-   G.tlPh=Float32Array.from({length:n},()=>Math.random()*6)}
+   G.tlPts=new THREE.Points(gg,new THREE.PointsMaterial({map:G.warm,size:.045,vertexColors:true,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));scene.add(G.tlPts);
+   G.tlPh=Float32Array.from({length:n},()=>Math.random()*6);G.tlK=Float32Array.from({length:n},()=>rnd(.4,.85))}
   const ss=new THREE.Shape();for(let i=0;i<10;i++){const rr=i%2?.032:.075,a=i*Math.PI/5+Math.PI/2;i?ss.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):ss.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}
   G.star=mk(new THREE.ExtrudeGeometry(ss,{depth:.012,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:2}),new THREE.MeshStandardMaterial({color:"#e6c06a",metalness:.8,roughness:.3,emissive:"#ffb84d",emissiveIntensity:0}),[tx,1.98,tz],false);
   G.starGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:G.warm,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));G.starGlow.scale.set(.4,.4,1);G.starGlow.position.set(tx,1.99,tz+.02);scene.add(G.starGlow);

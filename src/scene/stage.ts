@@ -41,7 +41,7 @@ const fovAt=z=>2*Math.atan(tanHalf(z))/RAD;
 /* Zoomed in, you may look further, up to what the screen edges showed at zoom 1. */
 const extraYaw=z=>Math.atan(tanHalf(1)*cam.aspect)-Math.atan(tanHalf(z)*cam.aspect),extraPitch=z=>Math.atan(tanHalf(1))-Math.atan(tanHalf(z));
 function clampLook(){const ey=extraYaw(tzoom),ep=extraPitch(tzoom);tyaw=Math.max(-.75-ey,Math.min(.75+ey,tyaw));tpitch=Math.max(-.35-ep,Math.min(.3+ep,tpitch))}
-function applyFov(){cam.fov=fovAt(zoom);cam.updateProjectionMatrix();G.tlPts&&(G.tlPts.material.size=.075/Math.tan(cam.fov*RAD/2))}
+function applyFov(){cam.fov=fovAt(zoom);cam.updateProjectionMatrix();G.tlPts&&(G.tlPts.material.size=.045/Math.tan(cam.fov*RAD/2))}
 /** Zoom by factor f around the screen point (nx, ny) in -1..1. */
 export function zoomAt(nx,ny,f){if(cur||!lit||(flyT&&!flyT.hold))return;const z0=tzoom,z1=Math.min(ZMAX,Math.max(1,z0*f));if(z1===z0)return;
   if(!flyT){const t0=tanHalf(z0),t1=tanHalf(z1);tyaw+=Math.atan(nx*t0*cam.aspect)-Math.atan(nx*t1*cam.aspect);tpitch+=Math.atan(ny*t0)-Math.atan(ny*t1)}
@@ -112,7 +112,7 @@ export function loop(){requestAnimationFrame(loop);if(paused&&!flyT){clock.getDe
   {const ei=.04+LV.amb*1.1;for(const m of MATS)m.envMapIntensity=ei}
   G.halo.material.opacity=LV.glow*.42;{const k=Math.min(1,LV.spot/3);G.inner.color.setRGB(.23+k*.77,.17+k*.67,.11+k*.45)}
   (G.steam||[]).forEach(o=>{const f=(tm*.18+o.o)%1;o.s.position.y=.878+f*.16;o.s.position.x=-.36+Math.sin(tm+o.o*6)*.012*f;o.s.scale.setScalar(.04+f*.07);o.s.material.opacity=Math.sin(f*Math.PI)*.16*Math.min(1,LV.amb*4)});
-  {const c=G.tlPts.geometry.attributes.color,ph=G.tlPh;for(let i=0;i<ph.length;i++){const v=LV.glow*(.55+.45*Math.max(0,Math.sin(tm*2.3+ph[i])))*(1+G.giftF);c.setXYZ(i,v,v,v)}c.needsUpdate=true}
+  {const c=G.tlPts.geometry.attributes.color,ph=G.tlPh;for(let i=0;i<ph.length;i++){const v=LV.glow*(.55+.45*Math.max(0,Math.sin(tm*2.3+ph[i])))*(1+G.giftF)*G.tlK[i];c.setXYZ(i,v,v,v)}c.needsUpdate=true}
   G.star.material.emissiveIntensity=LV.glow*.9;G.starGlow.material.opacity=LV.glow*(.7+.15*Math.sin(tm*1.4));G.treeL.intensity=LV.fl*1.25*(1+G.giftF);
   if(G.snow.visible){const a=G.snow.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-G.snowV[i]*dt;if(y<.88)y=2.12;a.setY(i,y);a.setZ(i,a.getZ(i)+Math.sin(tm+i)*.0004)}a.needsUpdate=true}
   G.bulbs.forEach(o=>{const v=LV.glow*(.75+.25*Math.sin(tm*1.7+o.ph));o.s.material.opacity=v;o.b.material.color.setRGB(.3+v*.7,.25+v*.65,.18+v*.5)});
