@@ -5,6 +5,7 @@ import { sleighBells, unlockAudio } from "../audio";
 import { $ } from "../dom";
 import { t } from "../i18n/index";
 import { lightTree, roomUp } from "../scene/stage";
+import { fromName, iso } from "./send";
 
 /** Which greeting fits a date: before / on Christmas Eve / Christmas Day / after / first week of January. */
 export function greetKind(now = new Date()): "pre" | "eve" | "day" | "post" | "ny" {
@@ -20,8 +21,15 @@ const daysToXmas = (now = new Date()) =>
 export function drawGreeting() {
   const g = t("gx"), k = greetKind(), e = g[k];
   $("#gt").textContent = e.t;
-  $("#gs").textContent = k === "pre" ? e.s(g.days(daysToXmas())) : e.s;
+  const s: string = k === "pre" ? e.s(g.days(daysToXmas())) : e.s;
+  /* from a greeting link: «معايدة من ميلاد…» replaces the first sentence, the «ضوّي الغرفة…» line stays */
+  $("#gs").textContent = fromName ? t("fromGreet")(iso(fromName)) + "\n" + s.split("\n").pop() : s;
 }
+/** From a greeting link, the small line above the intro title says who sent the room. */
+export function drawFrom() {
+  if (!fromName) return;
+  const c = $("#intro .clk"); delete c.dataset.t; c.textContent = t("fromIntro")(iso(fromName)); c.classList.add("from");
+}   // called by applyLang (also at startup)
 
 /* Timing after the camera reaches the tree (seconds): the light wave runs, the star flares at ~1.5 s,
    Santa flies across, the greeting appears as he passes the middle, then the button. */
@@ -62,8 +70,9 @@ function skip() { timers.forEach(clearTimeout); timers.length = 0; stopSanta(); 
 $("#light").onclick = () => {
   if (phase === 0) {
     phase = 1; $("#light").classList.add("wait"); unlockAudio();
-    lightTree(() => { later(AT.santa, santa); later(AT.greet, showGreeting); later(AT.button, showButton); });
-  } else if (phase === 2) { stopSanta(); roomUp(); }
+    lightTree(() => { if (phase !== 1) return;   // skipped or already in the room: no Santa, no second greeting
+      later(AT.santa, santa); later(AT.greet, showGreeting); later(AT.button, showButton); });
+  } else if (phase === 2) { stopSanta(); roomUp(); document.body.classList.add("lit"); }
 };
 $("#intro").addEventListener("click", (e) => {
   if (phase === 1 && !(e.target as HTMLElement).closest("#light")) skip();

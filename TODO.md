@@ -84,10 +84,10 @@ Before the room lights up: the tree lights up first, then Santa's sleigh flies a
 - [x] **Me — step 4, bells:** synthesized sleigh bells in `audio.ts` (no sound files), played during the flight
 - [ ] **You:** check steps 1–4 on your phone (preview link)
 - [x] **Me — copy pass (with you):** intro says what the room is for («ودّع ٢٠٢٦ بطريقة بتليق فيك»), the fixed 11:42 pm clock is gone, footer «عملها مبرمج بيحتفل بالعيد ع طريقتو 🎄», greeting leads into the room, numbered stops ١–٤ and each stop points to the next, board editor says how to finish, the letter text only promises delivery when an email is given, last screen explains the wallpaper and «امسح وابدأ من جديد»
-- [ ] **Me — step 5, send a greeting:** put the «ابعت معايدة 🎄» button on the last screen (stop 4) too «ابعت معايدة 🎄» chip in the room → small sheet with «اسمك» → link `?from=name` via the phone share sheet, or copy the link if the phone can't share
-- [ ] **Me — step 6, receive a greeting:** a link with `?from=` shows «ميلاد بعتلك هالغرفة 🎁» on the intro and «معايدة من ميلاد» under the greeting; the name is cleaned (24 chars max, no control / direction characters, shown as plain text only)
-- [ ] **Me — step 7, link preview:** og:title + og:description, so WhatsApp shows a nice preview card (the image comes in step 8 of the plan)
-- [ ] **Me:** update `npm run test:flow` (two taps now) + a test for the `?from=` link
+- [x] **Me — step 5, send a greeting:** put the «ابعت معايدة 🎄» button on the last screen (stop 4) too «ابعت معايدة 🎄» chip in the room → small sheet with «اسمك» → link `?from=name` via the phone share sheet, or copy the link if the phone can't share
+- [x] **Me — step 6, receive a greeting:** a link with `?from=` shows «ميلاد بعتلك هالغرفة 🎁» on the intro and «معايدة من ميلاد» under the greeting; the name is cleaned (24 chars max, no control / direction characters, shown as plain text only)
+- [x] **Me — step 7, link preview:** og:title + og:description, so WhatsApp shows a nice preview card (the image comes in step 8 of the plan)
+- [x] **Me:** update `npm run test:flow` (two taps now) + a test for the `?from=` link
 - [ ] **You:** send yourself a greeting on WhatsApp, open it on your phone, then merge
 
 ## Ideas for later (from you)

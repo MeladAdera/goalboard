@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>غرفة الأمنيات · Wish Room</title>
+<meta name="description" content="غرفة صغيرة فيها شجرة عيد وشمعة وبورد وظرف: ودّع سنتك، علّق أحلامك للسنة الجاية، واكتب رسالة لإلك بتوصلك بعد سنة.">
+<!-- link preview (WhatsApp, Telegram, X...). Static: the same card for every link, also greeting links. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="غرفة الأمنيات · Wish Room">
+<meta property="og:title" content="ودّع سنتك بطريقة بتليق فيك 🎄">
+<meta property="og:description" content="شجرة عيد، شمعة، بورد أحلام، ورسالة لإلك بتوصلك بعد سنة. غرفة صغيرة لتودّع فيها السنة وتستقبل يلي جاية.">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#120b07">
 <meta name="claude:search" content="غرفة ثلاثية الأبعاد ليلية تحت ضو لمبة مكتب لعمل بورد الأمنيات لنهاية السنة. بتسحب لتتفرّج حوالي الغرفة، وبتضغط على الشمعة لتودّع سنتك، وعلى البورد المعلّقة لتعلّق صورك وأمنياتك، وعلى الظرف لتكتب رسالة لنفسك، وعلى الساعة لتحتفل بمنتصف الليل. 3D vision board room, new year wish board, cozy interactive room prototype in Arabic and English.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +24,7 @@
 <div id="vig"></div><div id="grain"></div>
 <div class="top">
   <button class="chip" id="snd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" opacity=".35"/></svg><span data-t="sound">أصوات الغرفة</span></button>
+  <button class="chip" id="send" data-t="send">ابعت معايدة 🎄</button>
   <button class="chip" id="lang">English</button>
 </div>
 
@@ -91,6 +101,14 @@
 <div class="sheet" id="sh-note" role="dialog" aria-modal="true"><div class="sh"><h3 data-t="snote">اكتب أمنيتك بخط إيدك</h3><textarea id="ntext" maxlength="60" data-tp="ph3" placeholder="أزور جدّتي كل جمعة"></textarea><p class="err" id="e3" role="alert"></p><div class="row"><button class="go" id="n-add" data-t="pin">ثبّتها</button><button class="ghost" data-close data-t="close">سكّر</button></div></div></div>
 <div class="sheet" id="sh-quote" role="dialog" aria-modal="true"><div class="sh"><h3 data-t="squote">عبارات تحطّها قدّام عينك</h3><div class="ql" id="ql"></div><button class="ghost close" data-close data-t="close">سكّر</button></div></div>
 
+<div class="sheet" id="sh-send" role="dialog" aria-modal="true" aria-labelledby="send-t"><div class="sh">
+  <h3 id="send-t" data-t="sendT">ابعت الغرفة كمعايدة</h3>
+  <p class="small" data-t="sendP">اكتب اسمك، ومنعمل رابط بيفتح الغرفة لصاحبك مع معايدة منك.</p>
+  <input class="own" id="sname" maxlength="24" autocomplete="nickname" data-tp="phName" placeholder="اسمك">
+  <input class="own slink" id="slink" readonly dir="ltr" hidden aria-label="link">
+  <div class="row"><button class="go" id="sgo" data-t="sendGo">ابعت</button><button class="ghost" data-close data-t="close">سكّر</button></div>
+</div></div>
+
 <section class="ov" id="o-letter" role="dialog" aria-modal="true"><div class="ovi">
   <h2 class="ruqaa" data-t="t4">رسالة لإلك، بعد سنة</h2>
   <p class="sub" data-t="p4">اكتب لحالك بعد سنة: شو بتتمنالو، وشو بدك تتذكّر. حط إيميلك تحت، ومنبعتلك ياها.</p>
@@ -112,7 +130,7 @@
     <p class="sub" id="hsub"></p>
     <img class="shot" id="shot" alt="">
     <p class="small" data-t="long">اضغط مطوّلاً على الصورة لتحفظها كخلفية</p>
-    <div class="row"><button class="go" id="mshare" data-t="mshare">اعملها خلفية أو شاركها</button><button class="ghost" id="again" data-t="again">امسح وابدأ من جديد</button></div>
+    <div class="row"><button class="go" id="mshare" data-t="mshare">اعملها خلفية أو شاركها</button><button class="ghost" id="msend" data-t="send">ابعت معايدة 🎄</button><button class="ghost" id="again" data-t="again">امسح وابدأ من جديد</button></div>
   </div>
 </div></section>
 

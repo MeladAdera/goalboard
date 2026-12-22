@@ -48,6 +48,14 @@ await step("midnight + wallpaper", async () => { await open("clock", "o-mid"); a
 await step("english", async () => { await p.click("#lang"); const h = await p.textContent("#hello"); if (!/Hello/.test(h)) throw new Error(h); });
 await step("saved", async () => { const s = await p.evaluate(() => JSON.parse(localStorage.getItem("wishroom2"))); if (!s.done.candle || !s.done.board || !s.done.letter || !s.done.clock || s.items.length !== 4 || s.cork.length !== 12) throw new Error(JSON.stringify(s.done) + " items=" + s.items.length); });
 await step("start over", async () => { await p.click("#again"); await p.waitForTimeout(500); const s = await p.evaluate(() => JSON.parse(localStorage.getItem("wishroom2"))); if (s.items.length || s.word || s.theme !== "cork") throw new Error(JSON.stringify(s)); });
+await step("greeting link (?from=, unsafe name, English)", async () => {
+  const q = await b.newPage({ viewport: { width: 390, height: 844 } });
+  await q.goto(url + "?l=en&from=" + encodeURIComponent("Sam<b>x</b>\u202E" + "a".repeat(40)), { waitUntil: "load", timeout: 120000 });
+  await q.waitForFunction(() => document.querySelector("#intro .clk").textContent.includes("sent you"), null, T);
+  const line = await q.textContent("#intro .clk"), tags = await q.$$eval("#intro .clk b", (e) => e.length);
+  await q.close();
+  if (tags || line.includes("\u202E") || !line.includes("Sam<b>x</b>") || /a{20}/.test(line)) throw new Error(JSON.stringify(line));
+});
 console.log(errs.length ? "\nERRORS:\n" + errs.join("\n") : "\nALL GOOD, no errors");
 await b.close();
 process.exit(errs.length ? 1 : 0);
