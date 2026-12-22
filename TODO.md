@@ -69,17 +69,17 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [ ] **You:** try it on your phone (preview link), then merge
 
 ## 3c-0. A nicer, more real tree (same branch `step/xmas-intro`)
-- [ ] **Me — 1, branches:** fir-branch "cards" (painted on a canvas, transparent around the needles) in whorls around the trunk, drooping at the bottom, instead of 7 smooth cones; one instanced mesh (1 draw call); a darker inner cone fills the gaps
-- [ ] **Me — 2, lights:** ~150 bulbs on a loose, uneven wire, some tucked inside the branches; small warm colour + size differences; nearby branches get warmer; soft bloom on strong phones only
-- [ ] **Me — 3, ornaments:** caps + hooks, mixed sizes and finishes (glossy glass / matte / glitter gold), a few teardrops and candy canes, hung on branch tips without overlapping; a loose bead garland
+- [x] ~~**Me — 1, branches:**~~ tried fir-branch "cards"; you preferred the original tiers, so the tree shape stays. Was: fir-branch "cards" (painted on a canvas, transparent around the needles) in whorls around the trunk, drooping at the bottom, instead of 7 smooth cones; one instanced mesh (1 draw call); a darker inner cone fills the gaps
+- [x] **Me — 2, lights:** softer fairy lights spread over the tiers, own brightness each; the «ضوّي الشجرة» moment: camera turns to the tree, lights come on in a wave, star flares. Planned: ~150 bulbs on a loose, uneven wire, some tucked inside the branches; small warm colour + size differences; nearby branches get warmer; soft bloom on strong phones only
+- [x] **Me — 3, ornaments:** caps + hooks, mixed sizes and finishes (glossy glass / matte / glitter gold), a few teardrops and candy canes, hung on branch tips without overlapping; a loose bead garland
 - [ ] **Me — 4 (if time):** basket or wooden crate for the trunk, a nicer star
 - [ ] **You:** check each one on your phone with `?debug` (FPS must not drop)
 
 ## 3c. Christmas intro + «ابعت معايدة» (branch `step/xmas-intro`)
 Before the room lights up: the tree lights up first, then Santa's sleigh flies across with bells and a greeting, then «ضوّي الغرفة».
-- [ ] **You:** decide the bells: (a) ring once on the «ضوّي الشجرة» tap even when room sounds are off (my pick), or (b) only when «أصوات الغرفة» is on
+- [x] **You:** decided the bells: (a) ring once on the «ضوّي الشجرة» tap even when room sounds are off (my pick), or (b) only when «أصوات الغرفة» is on
 - [x] **Me — step 1, tree first:** the button says «ضوّي الشجرة»; the tap lights only the tree lights + star (`lightTree()` in `stage.ts`), the room stays dark; the button becomes «ضوّي الغرفة», which calls `lightUp()` as today
-- [ ] **Me — step 2, greeting:** «ميلاد مجيد» in Ruqaa, with a line that changes by date (days left before the 24th / «كل سنة وإنت بخير» on the 24th–25th / «سنة جاية أحلى» after); Arabic + English
+- [x] **Me — step 2, greeting:** «ميلاد مجيد» in Ruqaa, with a line that changes by date (days left before the 24th / «كل سنة وإنت بخير» on the 24th–25th / «سنة جاية أحلى» after); Arabic + English
 - [ ] **Me — step 3, Santa:** a gold glowing SVG sleigh + reindeer flying left → right across the top with a trail of stars (~4.5 s); with "reduce motion" on, no flight, only the greeting fades in
 - [ ] **Me — step 4, bells:** synthesized sleigh bells in `audio.ts` (no sound files), played during the flight
 - [ ] **You:** check steps 1–4 on your phone (preview link)

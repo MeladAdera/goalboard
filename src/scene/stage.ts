@@ -64,11 +64,10 @@ export function lightUp(){lit=true;Object.assign(LT,{spot:3.4,fill:.55,amb:.32,f
 /** Step one of the intro: only the tree (lights + star) glows, the room stays dark. */
 /* The camera turns to the tree (2.2 s); as it arrives, the lights come on in a wave from the bottom
    to the top (G.treeT0 drives it in the loop), then the star flares. Only the tree glows. */
-export function lightTree(){$("#intro").classList.add("tree");blip(2400,8,.05,.15);
-  fly("tree",()=>{if(G.treeT0!=null)return;G.treeT0=clock.elapsedTime;LV.glow=LT.glow=.9;LT.tr=1.1;invalidate()})}   // runs when the camera arrives (once)
-/* The intro button lights the tree first, then the room. */
-let treeLit=false;
-$("#light").onclick=()=>{if(!treeLit){treeLit=true;lightTree();const b=$("#light");b.dataset.t="b0b";b.textContent=t("b0b");return}lightUp()};
+export function lightTree(arrived?:()=>void){$("#intro").classList.add("tree");blip(2400,8,.05,.15);
+  fly("tree",()=>{if(G.treeT0!=null)return;G.treeT0=clock.elapsedTime;LV.glow=LT.glow=.9;LT.tr=1.1;invalidate();arrived?.()})}   // runs when the camera arrives (once)
+/** The intro's second tap (the intro sequence itself lives in ui/xmas.ts). Without WebGL: just open the buttons. */
+export function roomUp(){if(R){lightUp();return}lit=true;$("#intro").classList.add("gone");$("#dock").classList.add("on");toast(t("nogl"))}
 
 /* labels */
 export function drawLabels(){const el=$("#labels");el.innerHTML=HS.map(k=>`<button class="lb${lit?" on":""}${S.done[k]?" done":""}" data-hs="${k}"><i></i>${t("hs")[k]} <small>${t("hsd")[k]}</small></button>`).join("")}
@@ -154,5 +153,5 @@ try{R=new THREE.WebGLRenderer({canvas:$("#gl"),antialias:true,preserveDrawingBuf
   const res0=startRes(tier0);R.setPixelRatio(res0);resize();
   wd=makeGovernor(tier0,res0,{res:r=>{R.setPixelRatio(r);resize()},tier:q=>{document.documentElement.dataset.q=String(q);applyTier(R,G,q);invalidate()}});
   startDebug(()=>({R,scene,tier:wd.tier,ratio:R.getPixelRatio(),note:(lazy()?(sharp?"still, sharp":"moving"):"live")+"  zoom×"+zoom.toFixed(2)}));cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
-catch(e){console.error(e);R=null;let tapped=false;$("#light").onclick=()=>{if(!tapped){tapped=true;const b=$("#light");b.dataset.t="b0b";b.textContent=t("b0b");return}lit=true;$("#intro").classList.add("gone");$("#dock").classList.add("on");toast(t("nogl"))};document.body.style.background="radial-gradient(ellipse at 50% 0%,#4b3829,#0c0806 70%)"}
+catch(e){console.error(e);R=null;document.body.style.background="radial-gradient(ellipse at 50% 0%,#4b3829,#0c0806 70%)"}
 }

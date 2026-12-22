@@ -18,7 +18,7 @@ const open = async (hs, ov) => { await p.waitForTimeout(25000); await p.click(`#
 
 await p.goto(url, { waitUntil: "load", timeout: 120000 });
 await p.waitForTimeout(2500);
-await step("light", async () => { await p.click("#light"); await p.waitForFunction(() => document.querySelector("#light").dataset.t === "b0b", null, T); await p.click("#light"); await p.waitForSelector("#dock.on", T); });
+await step("light", async () => { await p.click("#light"); await p.waitForFunction(() => document.querySelector("#light").dataset.t === "b0b", null, T); if (!(await p.textContent("#gt")).trim()) throw new Error("no greeting"); await p.click("#light"); await p.waitForSelector("#dock.on", T); });
 await step("candle", async () => { await open("candle", "o-fare"); await p.fill("#fare", "خوف"); await p.click("#burn"); await p.waitForSelector("#o-fare.on", { state: "hidden", ...T }); });
 await step("word", async () => { await open("board", "o-word"); await p.fill("#own", "نمو"); await p.click("#w-go"); await p.waitForSelector("#o-board.on", T); });
 await step("board items + tilt/front/remove", async () => {

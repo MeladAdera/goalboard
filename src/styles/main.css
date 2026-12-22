@@ -25,7 +25,18 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,label:focus-visi
 /* «ضوّي الشجرة»: the text steps aside so the tree is the only thing lit */
 #intro .clk,#intro h1,#intro .sub{transition:opacity 1.2s}
 #intro.tree .clk,#intro.tree h1,#intro.tree .sub{opacity:0}
-#intro.tree{background:linear-gradient(0deg,rgba(8,5,3,.55),transparent 35%)}
+#intro.tree{background:linear-gradient(0deg,rgba(8,5,3,.6),transparent 38%)}
+#intro .go{transition:opacity .6s,transform .2s,box-shadow .4s}
+#intro .go.wait{opacity:0;pointer-events:none;animation:none}
+/* the greeting takes the title's place once the tree is lit */
+.greet{display:none;margin:0 0 22px}
+#intro.greet .greet{display:block}
+#intro.greet{background:linear-gradient(0deg,rgba(8,5,3,.85),rgba(8,5,3,.4) 28%,transparent 46%)}
+#intro.greet .clk,#intro.greet h1,#intro.greet .sub{display:none}
+.gt{font-size:clamp(46px,12vw,70px);line-height:1.2;color:var(--lamp);text-shadow:0 2px 14px rgba(0,0,0,.55),0 0 30px rgba(246,197,127,.35);animation:gIn 1.6s both}
+.gs{color:var(--paper);max-width:34ch;margin:4px auto 0;text-shadow:0 1px 10px rgba(0,0,0,.7);animation:gIn 1.6s .5s both}
+@keyframes gIn{from{opacity:0;filter:blur(10px);transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){@keyframes gIn{from{opacity:0}}}
 .clk{font:22px Caveat,cursive;color:var(--muted)}
 h1,h2{font-weight:700;line-height:1.15;margin:0 0 10px;color:var(--paper)}
 h1{font-size:clamp(38px,9vw,60px)}
