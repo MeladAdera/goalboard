@@ -210,6 +210,8 @@ h2{font-size:clamp(28px,7vw,40px)}
 .panel{position:relative;touch-action:none}
 .cork,.phint,#exbtn{display:none}
 .pfull .phint{display:block;margin:16px 0 0}
+.bhint{margin:0 auto 10px;max-width:40ch;text-align:center}
+.pfull .bhint{display:none}
 .pfull #exbtn{display:inline-block}
 .panel.full{width:min(calc(100vw - 40px),calc((100dvh - 230px)*1.143),760px);aspect-ratio:1.44/1.26;container-type:inline-size;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='c'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .17  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23c)'/></svg>"),#b08259;box-shadow:0 0 0 7px #a87a52,0 0 0 9px #6e4a2c,0 26px 60px rgba(0,0,0,.6)}
 .panel.full .bwrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:1.0417cqw;box-shadow:0 3px 10px rgba(0,0,0,.45)}
