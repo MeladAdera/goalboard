@@ -68,14 +68,29 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [x] **Me:** resize: round handle on the corner of the selected item, drag out = bigger, in = smaller (×0.5 to ×2.2), same size in the room and the photo
 - [ ] **You:** try it on your phone (preview link), then merge
 
-## 3c-0. A nicer, more real tree (same branch `step/xmas-intro`)
+## 3c. Clock + word card (branch `step/clock-word`)
+- [x] **Me:** the clock shows the real date and time (clock screen, wall clock in the room, intro line); no fake midnight countdown
+- [x] **Me:** clock screen: a random year-end phrase (10 in Arabic, 10 in English) + "your word", written on the board photo with the site name
+- [x] **Me:** the word card is a normal piece: move, resize, tilt, remove; choosing a word again brings it back
+- [x] **Me:** «عدّل» on the selection bar: word → word screen, wish → edit its text, quote → pick another
+- [ ] **You:** try it, then merge
+
+## 3d. Name, lights, music (branch `step/light-pull`)
+- [x] **Me:** name: **Hang It · غرفة الأمنيات** (page title, photo footer, privacy page, delete page)
+- [x] **Me:** removed «نموذج أولي» and the design-tool meta tag; real page description
+- [x] **Me:** lights come on one after another: lamp → room → string bulbs one by one → tree
+- [x] **Me:** soft original bell melody with a light sleigh-bell jingle instead of the room hiss + clock tick; button now says «موسيقى»
+- [ ] **You:** Vercel: rename the project to `hangit` (free hangit.vercel.app) and/or buy hangit.life / hangit.day
+- [ ] **You:** listen to the music on your phone, then merge
+
+## 3e-0. A nicer, more real tree (same branch `step/xmas-intro`)
 - [x] ~~**Me — 1, branches:**~~ tried fir-branch "cards"; you preferred the original tiers, so the tree shape stays. Was: fir-branch "cards" (painted on a canvas, transparent around the needles) in whorls around the trunk, drooping at the bottom, instead of 7 smooth cones; one instanced mesh (1 draw call); a darker inner cone fills the gaps
 - [x] **Me — 2, lights:** softer fairy lights spread over the tiers, own brightness each; the «ضوّي الشجرة» moment: camera turns to the tree, lights come on in a wave, star flares. Planned: ~150 bulbs on a loose, uneven wire, some tucked inside the branches; small warm colour + size differences; nearby branches get warmer; soft bloom on strong phones only
 - [x] **Me — 3, ornaments:** caps + hooks, mixed sizes and finishes (glossy glass / matte / glitter gold), a few teardrops and candy canes, hung on branch tips without overlapping; a loose bead garland
 - [ ] **Me — 4 (if time):** basket or wooden crate for the trunk, a nicer star
 - [ ] **You:** check each one on your phone with `?debug` (FPS must not drop)
 
-## 3c. Christmas intro + «ابعت معايدة» (branch `step/xmas-intro`)
+## 3e. Christmas intro + «ابعت معايدة» (branch `step/xmas-intro`)
 Before the room lights up: the tree lights up first, then Santa's sleigh flies across with bells and a greeting, then «ضوّي الغرفة».
 - [x] **You:** decided the bells: (a) ring once on the «ضوّي الشجرة» tap even when room sounds are off (my pick), or (b) only when «أصوات الغرفة» is on
 - [x] **Me — step 1, tree first:** the button says «ضوّي الشجرة»; the tap lights only the tree lights + star (`lightTree()` in `stage.ts`), the room stays dark; the button becomes «ضوّي الغرفة», which calls `lightUp()` as today

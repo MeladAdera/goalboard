@@ -17,8 +17,9 @@ const canShareFiles = () => {
 };
 
 /** Open the photo screen. `from` = which picture to start with. */
-export function openShot(from: "p" | "b" = "p") {
+export function openShot(from: "p" | "b" = "p", board?: string) {
   for (const k in cache) delete cache[k];
+  if (board) cache.b = board;
   box.classList.add("on");
   $("#cshare").style.display = canShareFiles() ? "" : "none";
   pick(from);
@@ -87,12 +88,12 @@ function render(): Promise<File> {
   const W = ratio ? 1080 : Math.round(sw), H = Math.round(W * sh / sw);
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   c.getContext("2d")!.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
-  return new Promise((res) => c.toBlob((b) => res(new File([b!], "wish-room.jpg", { type: "image/jpeg" })), "image/jpeg", .92));
+  return new Promise((res) => c.toBlob((b) => res(new File([b!], "hang-it.jpg", { type: "image/jpeg" })), "image/jpeg", .92));
 }
 $("#cdown").onclick = async () => {
   if (busy) return;
   const u = URL.createObjectURL(await render()), a = document.createElement("a");
-  a.href = u; a.download = "wish-room.jpg"; document.body.append(a); a.click(); a.remove();
+  a.href = u; a.download = "hang-it.jpg"; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 4000);
 };
 $("#cshare").onclick = async () => {
@@ -104,7 +105,7 @@ $("#csrc").onclick = (e: any) => { const b = e.target.closest("[data-s]"); if (b
 $("#cratio").onclick = (e: any) => { const b = e.target.closest("[data-r]"); if (b) setRatio(+b.dataset.r); };
 $("#cclose").onclick = close;
 $("#snap").onclick = () => openShot("p");
-$("#mshare").onclick = () => openShot("b");
+$("#mshare").onclick = () => openShot("b", ($("#shot") as HTMLImageElement).src || undefined);
 addEventListener("resize", () => { if (box.classList.contains("on")) setRatio(ratio); });
 // Escape closes this screen first (before the room's own Escape handling).
 addEventListener("keydown", (e) => { if (e.key == "Escape" && box.classList.contains("on")) { e.stopImmediatePropagation(); close(); } }, true);

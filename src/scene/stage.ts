@@ -26,7 +26,7 @@ let sharp=false,lastMove=0;const SHARP=Math.min(devicePixelRatio,2);
 /** Something changed the picture (resize, board, overlay closed...): draw a fresh frame. */
 export function invalidate(){sharp=false}
 const lazy=()=>!!wd&&(wd.tier===0||wd.res<maxRes(wd.tier));
-const moving=()=>Math.abs(tzoom-zoom)>.002||!!pd||(!!flyT&&flyT.t<1)||Math.abs(tyaw-yaw)>.0008||Math.abs(tpitch-pitch)>.0008||(G.giftF||0)>0||flare>0||(G.treeT0!=null&&clock.elapsedTime-G.treeT0<3.5)||Object.keys(LT).some(k=>Math.abs(LT[k]-LV[k])>.03*Math.max(LT[k],.1));
+const moving=()=>Math.abs(tzoom-zoom)>.002||!!pd||(!!flyT&&flyT.t<1)||Math.abs(tyaw-yaw)>.0008||Math.abs(tpitch-pitch)>.0008||(G.giftF||0)>0||flare>0||(G.treeT0!=null&&clock.elapsedTime-G.treeT0<3.5)||waving()||Object.keys(LT).some(k=>Math.abs(LT[k]-LV[k])>.03*Math.max(LT[k],.1));
 function setRes(r){if(R.getPixelRatio()!==r){R.setPixelRatio(r);resize()}}
 document.addEventListener("visibilitychange",()=>wd?.reset());
 export function flareUp(){flare=1}
@@ -59,7 +59,12 @@ export async function updateBoardTex(){if(!boardMat)return;const sc=!wd?1:[.6,.8
 /* lighting state */
 /* glow = tree lights + star, wl = wall string lights + lamp halo, tr = extra warm light spilling from the tree (intro only) */
 export const LV:any={spot:0,fill:0,amb:.06,fl:0,glow:0,wl:0,tr:0};export const LT:any={spot:0,fill:0,amb:.06,fl:0,glow:0,wl:0,tr:0};
-export function lightUp(){lit=true;Object.assign(LT,{spot:3.4,fill:.55,amb:.32,fl:.55,glow:.9,wl:.9,tr:0});if(G.treeT0==null)G.treeT0=-99;if(flyT?.hold)fly(null);blip(900,3,.08,.3);thump();
+/* «ضوّي الغرفة»: lights come on one after another: lamp, then the room, then the wall string bulbs one by one.
+   The tree is already lit by its own moment (lightTree), so it stays as it is. */
+let waveT=-1;const waving=()=>waveT>=0&&!!clock&&clock.elapsedTime-waveT<3.2;
+export function lightUp(){lit=true;Object.assign(LT,{spot:3.4,fill:.55,glow:.9,tr:0});if(G.treeT0==null)G.treeT0=-99;if(flyT?.hold)fly(null);blip(900,3,.08,.3);thump();invalidate();
+  setTimeout(()=>{LT.amb=.32;invalidate()},450);
+  setTimeout(()=>{LT.fl=.55;LT.wl=.9;waveT=clock?clock.elapsedTime:-1;invalidate()},900);
   $("#intro").classList.add("gone");setTimeout(()=>{$("#dock").classList.add("on");drawLabels();toast(touch?t("hintTouch"):t("hint"))},1600)}
 /** Step one of the intro: only the tree (lights + star) glows, the room stays dark. */
 /* The camera turns to the tree (2.2 s); as it arrives, the lights come on in a wave from the bottom
@@ -120,7 +125,8 @@ export function loop(){requestAnimationFrame(loop);if(paused&&!flyT){clock.getDe
   {const c=G.tlPts.geometry.attributes.color,ph=G.tlPh;for(let i=0;i<ph.length;i++){const v=LV.glow*(.55+.45*Math.max(0,Math.sin(tm*2.3+ph[i])))*(1+G.giftF)*G.tlK[i]*cl((tc*.8-G.tlH[i])*5);c.setXYZ(i,v,v,v)}c.needsUpdate=true}
   G.star.material.emissiveIntensity=LV.glow*.9*sw*(1+pop*1.5);G.starGlow.material.opacity=LV.glow*sw*(.7+.15*Math.sin(tm*1.4)+pop*.3);G.starGlow.scale.setScalar(.4*(1+pop*.9));G.treeL.intensity=(LV.fl*1.25+LV.tr*cl(tc*.7))*(1+G.giftF);
   if(G.snow.visible){const a=G.snow.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-G.snowV[i]*dt;if(y<.88)y=2.12;a.setY(i,y);a.setZ(i,a.getZ(i)+Math.sin(tm+i)*.0004)}a.needsUpdate=true}
-  G.bulbs.forEach(o=>{const v=LV.wl*(.75+.25*Math.sin(tm*1.7+o.ph));o.s.material.opacity=v;o.b.material.color.setRGB(.3+v*.7,.25+v*.65,.18+v*.5)});
+  const bulbF=i=>waveT<0?1:Math.min(1,Math.max(0,((tm-waveT)*12-i)/2.5));
+  G.bulbs.forEach((o,i)=>{const v=bulbF(i)*LV.wl*(.75+.25*Math.sin(tm*1.7+o.ph));o.s.material.opacity=v;o.b.material.color.setRGB(.3+v*.7,.25+v*.65,.18+v*.5)});
   flare=Math.max(0,flare-dt*.5);const n=still?1:.85+Math.sin(tm*9)*.06+Math.sin(tm*23)*.04+(Math.random()-.5)*.08;
   G.candle.intensity=(1.1+flare*2.5)*n;G.flame.scale.set(.022*(1+flare),.045*n*(1+flare*1.4),1);G.cGlow.material.opacity=.5*n+flare*.4;
   if(Math.abs(tzoom-zoom)>1e-4){zoom+=(tzoom-zoom)*Math.min(1,Math.min(.25,raw)*8);if(Math.abs(tzoom-zoom)<1e-4)zoom=tzoom;applyFov()}
@@ -152,6 +158,6 @@ try{R=new THREE.WebGLRenderer({canvas:$("#gl"),antialias:true,preserveDrawingBuf
   cam=new THREE.PerspectiveCamera(55,1,.05,30);build(R);applyTier(R,G,tier0);
   const res0=startRes(tier0);R.setPixelRatio(res0);resize();
   wd=makeGovernor(tier0,res0,{res:r=>{R.setPixelRatio(r);resize()},tier:q=>{document.documentElement.dataset.q=String(q);applyTier(R,G,q);invalidate()}});
-  startDebug(()=>({R,scene,tier:wd.tier,ratio:R.getPixelRatio(),note:(lazy()?(sharp?"still, sharp":"moving"):"live")+"  zoom×"+zoom.toFixed(2)}));cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
+  startDebug(()=>({R,scene,tier:wd.tier,ratio:R.getPixelRatio(),note:(lazy()?(sharp?"still, sharp":"moving"):"live")+"  zoom×"+zoom.toFixed(2)}));cam.position.copy(homePos);lookCur.copy(homeLook);initControls();updateBoardTex();loop();setInterval(()=>{G.tickClock?.();invalidate()},30000);try{document.fonts.ready.then(()=>{redrawHT();updateBoardTex()})}catch(e){}}
 catch(e){console.error(e);R=null;document.body.style.background="radial-gradient(ellipse at 50% 0%,#4b3829,#0c0806 70%)"}
 }
