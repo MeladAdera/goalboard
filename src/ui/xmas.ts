@@ -1,7 +1,7 @@
 // The Christmas intro: «ضوّي الشجرة» → the camera turns to the tree and its lights come on →
 // a greeting that changes with the date → «ضوّي الغرفة».
 // A tap anywhere on the intro while it plays skips straight to the greeting and the button.
-import { sleighBells, unlockAudio } from "../audio";
+import { autoSound, sleighBells } from "../audio";
 import { $ } from "../dom";
 import { t } from "../i18n/index";
 import { lightTree, roomUp } from "../scene/stage";
@@ -69,7 +69,7 @@ function skip() { timers.forEach(clearTimeout); timers.length = 0; stopSanta(); 
 
 $("#light").onclick = () => {
   if (phase === 0) {
-    phase = 1; $("#light").classList.add("wait"); unlockAudio();
+    phase = 1; $("#light").classList.add("wait"); autoSound();
     lightTree(() => { if (phase !== 1) return;   // skipped or already in the room: no Santa, no second greeting
       later(AT.santa, santa); later(AT.greet, showGreeting); later(AT.button, showButton); });
   } else if (phase === 2) { stopSanta(); roomUp(); document.body.classList.add("lit"); }
