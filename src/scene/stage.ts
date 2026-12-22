@@ -70,7 +70,7 @@ export function lightTree(arrived?:()=>void){$("#intro").classList.add("tree");b
 export function roomUp(){if(R){lightUp();return}lit=true;$("#intro").classList.add("gone");$("#dock").classList.add("on");toast(t("nogl"))}
 
 /* labels */
-export function drawLabels(){const el=$("#labels");el.innerHTML=HS.map(k=>`<button class="lb${lit?" on":""}${S.done[k]?" done":""}" data-hs="${k}"><i></i>${t("hs")[k]} <small>${t("hsd")[k]}</small></button>`).join("")}
+export function drawLabels(){const el=$("#labels");el.innerHTML=HS.map(k=>`<button class="lb${lit?" on":""}${S.done[k]?" done":""}" data-hs="${k}"><i></i>${t("num")[HS.indexOf(k)]} · ${t("hs")[k]} <small>${t("hsd")[k]}</small></button>`).join("")}
 export const ANCH:any={candle:[-.55,1.0,-1.6],board:[-.05,2.33,-1.95],letter:[.05,.86,-1.52],clock:[-1.25,2.13,-1.98]};
 export const v3=new THREE.Vector3();
 export function placeLabels(){if(!lit)return;const vis=!cur&&!flyT?.hold&&zoom<1.25;$$(".lb").forEach(b=>{const a=ANCH[b.dataset.hs];v3.set(a[0],a[1],a[2]).project(cam);const x=(v3.x*.5+.5)*innerWidth,y=(-v3.y*.5+.5)*innerHeight;const ok=vis&&v3.z<1&&x>30&&x<innerWidth-30&&y>60&&y<innerHeight-90;b.style.transform=`translate(${x}px,${y}px)`;b.classList.toggle("on",ok)})}
