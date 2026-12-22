@@ -21,7 +21,30 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,label:focus-visi
 .chip svg{width:18px;height:18px}
 #intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 22px 13dvh;background:linear-gradient(0deg,rgba(8,5,3,.85),rgba(8,5,3,.2) 55%,transparent);transition:opacity 1.6s}
 #intro.gone{opacity:0;pointer-events:none}
-.clk{font:22px Caveat,cursive;color:var(--muted)}
+/* «ابعت معايدة» chip: only once the room is lit */
+#send{display:none}
+body.lit #send{display:inline-flex}
+#sh-send .sh{text-align:center}
+#sh-send .own{display:block;margin:0 auto}
+#sh-send .own[hidden]{display:none}
+.slink{font-size:13px!important;margin-top:10px!important}
+/* «ضوّي الشجرة»: the text steps aside so the tree is the only thing lit */
+#intro .clk,#intro h1,#intro .sub{transition:opacity 1.2s}
+#intro.tree .clk,#intro.tree h1,#intro.tree .sub{opacity:0}
+#intro.tree{background:linear-gradient(0deg,rgba(8,5,3,.6),transparent 38%)}
+#intro .go{transition:opacity .6s,transform .2s,box-shadow .4s}
+#intro .go.wait{opacity:0;pointer-events:none;animation:none}
+/* the greeting takes the title's place once the tree is lit */
+.greet{display:none;margin:0 0 22px}
+#intro.greet .greet{display:block}
+#intro.greet{background:linear-gradient(0deg,rgba(8,5,3,.85),rgba(8,5,3,.4) 28%,transparent 46%)}
+#intro.greet .clk,#intro.greet h1,#intro.greet .sub{display:none}
+.gt{font-size:clamp(46px,12vw,70px);line-height:1.2;color:var(--lamp);text-shadow:0 2px 14px rgba(0,0,0,.55),0 0 30px rgba(246,197,127,.35);animation:gIn 1.6s both}
+.gs{color:var(--paper);max-width:40ch;white-space:pre-line;margin:4px auto 0;text-shadow:0 1px 10px rgba(0,0,0,.7);animation:gIn 1.6s .5s both}
+@keyframes gIn{from{opacity:0;filter:blur(10px);transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){@keyframes gIn{from{opacity:0}}}
+.clk{font-size:14px;font-weight:500;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.clk.from{font-size:17px;letter-spacing:0;color:var(--lamp)}
 h1,h2{font-weight:700;line-height:1.15;margin:0 0 10px;color:var(--paper)}
 h1{font-size:clamp(38px,9vw,60px)}
 h2{font-size:clamp(28px,7vw,40px)}
@@ -194,6 +217,8 @@ h2{font-size:clamp(28px,7vw,40px)}
 .panel{position:relative;touch-action:none}
 .cork,.phint,#exbtn{display:none}
 .pfull .phint{display:block;margin:16px 0 0}
+.bhint{margin:0 auto 10px;max-width:40ch;text-align:center}
+.pfull .bhint{display:none}
 .pfull #exbtn{display:inline-block}
 .panel.full{width:min(calc(100vw - 40px),calc((100dvh - 230px)*1.143),760px);aspect-ratio:1.44/1.26;container-type:inline-size;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='c'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .17  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23c)'/></svg>"),#b08259;box-shadow:0 0 0 7px #a87a52,0 0 0 9px #6e4a2c,0 26px 60px rgba(0,0,0,.6)}
 .panel.full .bwrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:1.0417cqw;box-shadow:0 3px 10px rgba(0,0,0,.45)}
@@ -240,6 +265,14 @@ h2{font-size:clamp(28px,7vw,40px)}
 .lstat{margin-top:10px}
 .lstat:empty{display:none}
 
+/* Santa's sleigh flying across during the tree moment (ui/xmas.ts moves it) */
+#santa{position:fixed;left:0;top:0;z-index:21;width:min(64vw,300px);pointer-events:none;display:none;filter:drop-shadow(0 0 6px rgba(255,200,120,.75)) drop-shadow(0 0 18px rgba(255,180,90,.35))}
+#santa.on{display:block}
+#santa svg{display:block;width:100%;height:auto;overflow:visible;animation:bob .7s ease-in-out infinite alternate}
+#santa .legs{transform-box:fill-box;transform-origin:50% 0;animation:gallop .32s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(5px)}}
+@keyframes gallop{to{transform:rotate(9deg) scaleX(.85)}}
+.spark{position:fixed;left:0;top:0;z-index:21;width:5px;height:5px;border-radius:50%;background:#ffe7b8;box-shadow:0 0 6px 2px rgba(255,200,120,.8);pointer-events:none}
 /* clock screen: real date + phrase */
 #o-mid .cdate{margin:0 0 6px}
 #o-mid .phrase{font:24px/1.5 "Aref Ruqaa",serif;color:var(--paper);max-width:420px}

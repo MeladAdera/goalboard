@@ -83,6 +83,28 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [ ] **You:** Vercel: rename the project to `hangit` (free hangit.vercel.app) and/or buy hangit.life / hangit.day
 - [ ] **You:** listen to the music on your phone, then merge
 
+## 3e-0. A nicer, more real tree (same branch `step/xmas-intro`)
+- [x] ~~**Me — 1, branches:**~~ tried fir-branch "cards"; you preferred the original tiers, so the tree shape stays. Was: fir-branch "cards" (painted on a canvas, transparent around the needles) in whorls around the trunk, drooping at the bottom, instead of 7 smooth cones; one instanced mesh (1 draw call); a darker inner cone fills the gaps
+- [x] **Me — 2, lights:** softer fairy lights spread over the tiers, own brightness each; the «ضوّي الشجرة» moment: camera turns to the tree, lights come on in a wave, star flares. Planned: ~150 bulbs on a loose, uneven wire, some tucked inside the branches; small warm colour + size differences; nearby branches get warmer; soft bloom on strong phones only
+- [x] **Me — 3, ornaments:** caps + hooks, mixed sizes and finishes (glossy glass / matte / glitter gold), a few teardrops and candy canes, hung on branch tips without overlapping; a loose bead garland
+- [ ] **Me — 4 (if time):** basket or wooden crate for the trunk, a nicer star
+- [ ] **You:** check each one on your phone with `?debug` (FPS must not drop)
+
+## 3e. Christmas intro + «ابعت معايدة» (branch `step/xmas-intro`)
+Before the room lights up: the tree lights up first, then Santa's sleigh flies across with bells and a greeting, then «ضوّي الغرفة».
+- [x] **You:** decided the bells: (a) ring once on the «ضوّي الشجرة» tap even when room sounds are off (my pick), or (b) only when «أصوات الغرفة» is on
+- [x] **Me — step 1, tree first:** the button says «ضوّي الشجرة»; the tap lights only the tree lights + star (`lightTree()` in `stage.ts`), the room stays dark; the button becomes «ضوّي الغرفة», which calls `lightUp()` as today
+- [x] **Me — step 2, greeting:** «ميلاد مجيد» in Ruqaa, with a line that changes by date (days left before the 24th / «كل سنة وإنت بخير» on the 24th–25th / «سنة جاية أحلى» after); Arabic + English
+- [x] **Me — step 3, Santa:** a gold glowing SVG sleigh + reindeer flying left → right across the top with a trail of stars (~4.5 s); with "reduce motion" on, no flight, only the greeting fades in
+- [x] **Me — step 4, bells:** synthesized sleigh bells in `audio.ts` (no sound files), played during the flight
+- [ ] **You:** check steps 1–4 on your phone (preview link)
+- [x] **Me — copy pass (with you):** intro says what the room is for («ودّع ٢٠٢٦ بطريقة بتليق فيك»), the fixed 11:42 pm clock is gone, footer «عملها مبرمج بيحتفل بالعيد ع طريقتو 🎄», greeting leads into the room, numbered stops ١–٤ and each stop points to the next, board editor says how to finish, the letter text only promises delivery when an email is given, last screen explains the wallpaper and «امسح وابدأ من جديد»
+- [x] **Me — step 5, send a greeting:** put the «ابعت معايدة 🎄» button on the last screen (stop 4) too «ابعت معايدة 🎄» chip in the room → small sheet with «اسمك» → link `?from=name` via the phone share sheet, or copy the link if the phone can't share
+- [x] **Me — step 6, receive a greeting:** a link with `?from=` shows «ميلاد بعتلك هالغرفة 🎁» on the intro and «معايدة من ميلاد» under the greeting; the name is cleaned (24 chars max, no control / direction characters, shown as plain text only)
+- [x] **Me — step 7, link preview:** og:title + og:description, so WhatsApp shows a nice preview card (the image comes in step 8 of the plan)
+- [x] **Me:** update `npm run test:flow` (two taps now) + a test for the `?from=` link
+- [ ] **You:** send yourself a greeting on WhatsApp, open it on your phone, then merge
+
 ## Ideas for later (from you)
 - [ ] **Me (next):** remove the freeze on first load: draw the room's textures once as image files instead of on the phone
 - [ ] **Me (next):** merge the remaining small static objects (~270 → fewer than 100 draw calls)
@@ -122,7 +144,7 @@ Tick a box `[x]` when a step is done and you've checked it.
 - [ ] **Me:** accessibility check (Lighthouse 90+)
 
 ## 8. Launch (Dec 30–31)
-- [ ] **Me:** preview image for links (when shared on WhatsApp / Instagram)
+- [x] **Me:** preview image for links (`public/og.jpg`, made from the real scene by `tests/og-image.mjs`; if you buy a domain, change the 2 links in `index.html` (og:url, og:image))
 - [ ] **You:** (optional) buy a domain and connect it in Vercel
 - [ ] **Me:** final check of the live site, then freeze (no more changes)
 - [ ] 🎆 **Live on Dec 31**
