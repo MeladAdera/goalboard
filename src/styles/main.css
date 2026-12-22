@@ -255,3 +255,12 @@ h2{font-size:clamp(28px,7vw,40px)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .lstat{margin-top:10px}
 .lstat:empty{display:none}
+
+/* Santa's sleigh flying across during the tree moment (ui/xmas.ts moves it) */
+#santa{position:fixed;left:0;top:0;z-index:21;width:min(64vw,300px);pointer-events:none;display:none;filter:drop-shadow(0 0 6px rgba(255,200,120,.75)) drop-shadow(0 0 18px rgba(255,180,90,.35))}
+#santa.on{display:block}
+#santa svg{display:block;width:100%;height:auto;overflow:visible;animation:bob .7s ease-in-out infinite alternate}
+#santa .legs{transform-box:fill-box;transform-origin:50% 0;animation:gallop .32s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(5px)}}
+@keyframes gallop{to{transform:rotate(9deg) scaleX(.85)}}
+.spark{position:fixed;left:0;top:0;z-index:21;width:5px;height:5px;border-radius:50%;background:#ffe7b8;box-shadow:0 0 6px 2px rgba(255,200,120,.8);pointer-events:none}

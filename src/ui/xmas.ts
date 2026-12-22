@@ -23,8 +23,9 @@ export function drawGreeting() {
 }
 
 /* Timing after the camera reaches the tree (seconds): the light wave runs, the star flares at ~1.5 s,
-   then the greeting appears, then the button. */
-const AT = { greet: 2.4, button: 3.6 };
+   Santa flies across, the greeting appears as he passes the middle, then the button. */
+const AT = { santa: 1.5, greet: 3.5, button: 4.7 }, FLY = 4.6;
+const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 let phase = 0;                 // 0 = intro, 1 = tree moment playing, 2 = waiting for «ضوّي الغرفة»
 const timers: number[] = [];
 const later = (s: number, f: () => void) => timers.push(window.setTimeout(f, s * 1000));
@@ -33,13 +34,34 @@ function showGreeting() { drawGreeting(); $("#intro").classList.add("greet"); }
 function showButton() {
   const b = $("#light"); b.dataset.t = "b0b"; b.textContent = t("b0b"); b.classList.remove("wait"); phase = 2;
 }
-function skip() { timers.forEach(clearTimeout); timers.length = 0; showGreeting(); showButton(); }
+/* Santa's sleigh: an arc from beyond the left edge to beyond the right edge, above the tree, with a
+   trail of small stars falling behind it. No flight with "reduce motion". */
+let flight: Animation | null = null, trail = 0;
+function santa() {
+  if (still) return;
+  const el = $("#santa"); el.classList.add("on");
+  flight = el.animate([
+    { transform: "translate(calc(-100% - 20px), 17vh) rotate(-5deg)" },
+    { transform: "translate(calc(50vw - 50%), 8vh) rotate(0deg)", offset: .5 },
+    { transform: "translate(100vw, 13vh) rotate(4deg)" }], { duration: FLY * 1000, easing: "linear" });
+  flight.onfinish = stopSanta;
+  trail = window.setInterval(() => {
+    const r = el.getBoundingClientRect(), d = document.createElement("i");
+    d.className = "spark"; document.body.appendChild(d);
+    const x = r.left + r.width * .06, y = r.top + r.height * .72;
+    d.animate([{ transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1 },
+      { transform: `translate(${x - 14 + Math.random() * 10}px,${y + 26 + Math.random() * 24}px) scale(.2)`, opacity: 0 }],
+      { duration: 1300, easing: "ease-out" }).onfinish = () => d.remove();
+  }, 70);
+}
+function stopSanta() { clearInterval(trail); flight?.cancel(); flight = null; $("#santa").classList.remove("on"); }
+function skip() { timers.forEach(clearTimeout); timers.length = 0; stopSanta(); showGreeting(); showButton(); }
 
 $("#light").onclick = () => {
   if (phase === 0) {
     phase = 1; $("#light").classList.add("wait");
-    lightTree(() => { later(AT.greet, showGreeting); later(AT.button, showButton); });
-  } else if (phase === 2) roomUp();
+    lightTree(() => { later(AT.santa, santa); later(AT.greet, showGreeting); later(AT.button, showButton); });
+  } else if (phase === 2) { stopSanta(); roomUp(); }
 };
 $("#intro").addEventListener("click", (e) => {
   if (phase === 1 && !(e.target as HTMLElement).closest("#light")) skip();
