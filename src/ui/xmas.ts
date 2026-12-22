@@ -1,6 +1,7 @@
 // The Christmas intro: «ضوّي الشجرة» → the camera turns to the tree and its lights come on →
 // a greeting that changes with the date → «ضوّي الغرفة».
 // A tap anywhere on the intro while it plays skips straight to the greeting and the button.
+import { sleighBells, unlockAudio } from "../audio";
 import { $ } from "../dom";
 import { t } from "../i18n/index";
 import { lightTree, roomUp } from "../scene/stage";
@@ -36,8 +37,9 @@ function showButton() {
 }
 /* Santa's sleigh: an arc from beyond the left edge to beyond the right edge, above the tree, with a
    trail of small stars falling behind it. No flight with "reduce motion". */
-let flight: Animation | null = null, trail = 0;
+let flight: Animation | null = null, trail = 0, bells: GainNode | null = null;
 function santa() {
+  bells = sleighBells(FLY);
   if (still) return;
   const el = $("#santa"); el.classList.add("on");
   flight = el.animate([
@@ -54,12 +56,12 @@ function santa() {
       { duration: 1300, easing: "ease-out" }).onfinish = () => d.remove();
   }, 70);
 }
-function stopSanta() { clearInterval(trail); flight?.cancel(); flight = null; $("#santa").classList.remove("on"); }
+function stopSanta() { bells?.gain.setTargetAtTime(0, bells.context.currentTime, .15); bells = null; clearInterval(trail); flight?.cancel(); flight = null; $("#santa").classList.remove("on"); }
 function skip() { timers.forEach(clearTimeout); timers.length = 0; stopSanta(); showGreeting(); showButton(); }
 
 $("#light").onclick = () => {
   if (phase === 0) {
-    phase = 1; $("#light").classList.add("wait");
+    phase = 1; $("#light").classList.add("wait"); unlockAudio();
     lightTree(() => { later(AT.santa, santa); later(AT.greet, showGreeting); later(AT.button, showButton); });
   } else if (phase === 2) { stopSanta(); roomUp(); }
 };

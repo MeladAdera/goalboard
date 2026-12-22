@@ -81,7 +81,7 @@ Before the room lights up: the tree lights up first, then Santa's sleigh flies a
 - [x] **Me — step 1, tree first:** the button says «ضوّي الشجرة»; the tap lights only the tree lights + star (`lightTree()` in `stage.ts`), the room stays dark; the button becomes «ضوّي الغرفة», which calls `lightUp()` as today
 - [x] **Me — step 2, greeting:** «ميلاد مجيد» in Ruqaa, with a line that changes by date (days left before the 24th / «كل سنة وإنت بخير» on the 24th–25th / «سنة جاية أحلى» after); Arabic + English
 - [x] **Me — step 3, Santa:** a gold glowing SVG sleigh + reindeer flying left → right across the top with a trail of stars (~4.5 s); with "reduce motion" on, no flight, only the greeting fades in
-- [ ] **Me — step 4, bells:** synthesized sleigh bells in `audio.ts` (no sound files), played during the flight
+- [x] **Me — step 4, bells:** synthesized sleigh bells in `audio.ts` (no sound files), played during the flight
 - [ ] **You:** check steps 1–4 on your phone (preview link)
 - [ ] **Me — step 5, send a greeting:** «ابعت معايدة 🎄» chip in the room → small sheet with «اسمك» → link `?from=name` via the phone share sheet, or copy the link if the phone can't share
 - [ ] **Me — step 6, receive a greeting:** a link with `?from=` shows «ميلاد بعتلك هالغرفة 🎁» on the intro and «معايدة من ميلاد» under the greeting; the name is cleaned (24 chars max, no control / direction characters, shown as plain text only)
