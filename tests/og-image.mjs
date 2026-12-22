@@ -18,11 +18,11 @@ await p.addStyleTag({ content: `
   .gt,.gs{animation:none!important}
   .gt{font-size:64px!important;line-height:1.25!important}
   .gs{font-size:22px!important;max-width:none!important;margin-top:14px!important}
-  .ey{display:block;font:500 18px Tajawal,sans-serif;color:#b9a185;letter-spacing:.06em;margin-bottom:14px}` });
+  .ey{display:block;font:700 26px Tajawal,sans-serif;color:#e2c48d;letter-spacing:.14em;margin-bottom:12px;text-shadow:0 1px 10px rgba(0,0,0,.6)}` });
 await p.evaluate(() => {
   document.querySelector("#gt").textContent = "ودّع سنتك بطريقة بتليق فيك";
   document.querySelector("#gs").textContent = "شجرة، شمعة، بورد أحلام،\nورسالة لإلك بتوصلك بعد سنة 🎄";
-  const e = document.createElement("span"); e.className = "ey"; e.textContent = "غرفة الأمنيات"; document.querySelector("#intro .greet").prepend(e);
+  const e = document.createElement("span"); e.className = "ey"; e.textContent = "Hang It"; document.querySelector("#intro .greet").prepend(e);
 });
 await p.waitForTimeout(1500);
 await p.screenshot({ path: out, type: "jpeg", quality: 86 });

@@ -1,4 +1,4 @@
-export const SITE_NAME = { ar: "غرفة الأمنيات", en: "Hang It" } as const;
+export const SITE_NAME = { ar: "Hang It", en: "Hang It" } as const;   // one name in both languages
 
 /** Arabic-Indic digits, no grouping: 2027 -> "٢٠٢٧". */
 export const arDigits = (n: number | string) =>
