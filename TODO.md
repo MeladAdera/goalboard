@@ -145,7 +145,7 @@ Before the room lights up: the tree lights up first, then Santa's sleigh flies a
 
 ## 8. Launch (Dec 30–31)
 - [x] **Me:** preview image for links (`public/og.jpg`, made from the real scene by `tests/og-image.mjs`; if you buy a domain, change the 2 links in `index.html` (og:url, og:image))
-- [ ] **You:** (optional) buy a domain and connect it in Vercel
+- [x] **You:** free address `https://xmasvibes.vercel.app` added in Vercel (old `goalboard-murex.vercel.app` still works); og:url + og:image now point to it
 - [ ] **Me:** final check of the live site, then freeze (no more changes)
 - [ ] 🎆 **Live on Dec 31**
 
