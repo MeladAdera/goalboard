@@ -52,6 +52,16 @@ await step("word card: edit text of a wish, remove + bring back the word", async
   await p.evaluate(() => document.querySelector("#o-board").classList.remove("on")); await p.evaluate(() => document.querySelector("#o-word").classList.add("on"));
   await p.click("#w-go"); if (!(await p.locator("#board .wcard").count())) throw new Error("word not back");
 });
+await step("blank card + own quote (write, edit, remove)", async () => {
+  await p.click('[data-sheet="lib"]'); await p.click('#cg [data-c="ticket"]'); await p.fill("#ntext", "<i>x</i> كرتي"); await p.click("#n-add");
+  const card = () => p.locator("#board .it.sel .ticket b"); // the new card is the selected item
+  if ((await card().textContent()) !== "<i>x</i> كرتي" || await p.locator("#board .ticket b i").count()) throw new Error("card text");
+  await p.click("#edit"); if ((await p.inputValue("#ntext")) !== "<i>x</i> كرتي") throw new Error("card edit prefill"); await p.fill("#ntext", "كرتي"); await p.click("#n-add");
+  if ((await card().textContent()) !== "كرتي") throw new Error("card not edited"); await p.click("#del");
+  await p.click('[data-sheet="quote"]'); await p.click("#q-add"); if (!(await p.textContent("#e5")).trim()) throw new Error("no empty-quote error");
+  await p.fill("#qtext", "عبارتي أنا"); await p.click("#q-add"); const q = p.locator("#board .quo", { hasText: "عبارتي أنا" });
+  if (!(await q.count())) throw new Error("own quote missing"); await p.click("#del");
+});
 await step("hang board", async () => { await p.click("#b-done"); await p.waitForSelector("#o-board.on", { state: "hidden", ...T }); });
 await step("letter", async () => { await p.waitForTimeout(3000); await p.click("#back").catch(() => {}); await open("letter", "o-letter"); await p.fill("#letter", "عزيزي أنا"); await p.click("#b-seal"); await p.waitForSelector("#o-letter.on", { state: "hidden", ...T }); });
 await step("clock: real time + phrase + photo", async () => { await open("clock", "o-mid"); await p.waitForSelector("#rv.on", T); if (!(await p.textContent("#hsub")).trim() || !(await p.textContent("#cdate")).trim()) throw new Error("no phrase/date"); await p.waitForFunction(() => document.querySelector("#shot").src.startsWith("data:image"), null, T); });

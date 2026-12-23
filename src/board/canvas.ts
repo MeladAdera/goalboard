@@ -1,6 +1,6 @@
 // @ts-nocheck: long procedural drawing code, typed later. Names were checked by tsc before this line was added.
 // Ported from the single-file prototype (prototype/index.html). Typing is loose for now.
-import { EPH } from "./eph";
+import { CARD, EPH } from "./eph";
 import { makeExamples } from "./examples";
 const PXM=1080/.84; // px per metre, same as cork.ts
 import { pinC, th } from "./themes";
@@ -40,6 +40,8 @@ export async function drawItems(g,list,W,H,ex){const TT=th(),hand=L=="ar"?'"Aref
       else{g.fillStyle="rgba(242,169,191,.9)";g.fillRect(-230,-34,460,68);g.shadowColor="transparent";g.fillStyle="rgba(255,255,255,.85)";for(let x=-220;x<230;x+=40)for(const y of[-14,14]){g.beginPath();g.arc(x+(y>0?20:0),y,6,0,7);g.fill()}}}
     else if(it.type=="lib"){const[,f,bg,ink,sub]=EPH[it.k],w=380,h=230;g.fillStyle=bg;g.fillRect(-w/2,-h/2,w,h);g.shadowColor="transparent";g.fillStyle=ink;if(sub){g.font="500 20px 'IBM Plex Mono'";g.direction="ltr";g.fillText(sub,0,-h/2+36);g.direction=L=="ar"?"rtl":"ltr"}
       g.font=f=="f-mono"?"500 52px 'IBM Plex Mono', Tajawal":f=="f-serif"?"800 66px 'Playfair Display', Amiri":f=="f-sans"?"700 64px Tajawal":`64px ${hand}`;g.fillText(t("lib")[it.k],0,18);pin(g,-h/2,it.id)}
+    else if(it.type=="card"){const[,f,bg,ink,sub]=CARD[it.k]||CARD.card,w=380,n=[...it.text].length,fs=n<=10?60:n<=22?46:36,h=Math.max(230,fs*1.3*Math.ceil(n*fs*.5/330)+120);g.fillStyle=bg;g.fillRect(-w/2,-h/2,w,h);g.shadowColor="transparent";g.fillStyle=ink;if(sub){g.font="500 20px 'IBM Plex Mono'";g.direction="ltr";g.fillText(sub,0,-h/2+36);g.direction=L=="ar"?"rtl":"ltr"}
+      g.font=f=="f-mono"?`500 ${fs}px 'IBM Plex Mono', Tajawal`:f=="f-serif"?`800 ${fs}px 'Playfair Display', Amiri`:f=="f-sans"?`700 ${fs}px Tajawal`:`${fs}px ${hand}`;wrap(g,it.text,330,fs*1.3,0,sub?16:4);pin(g,-h/2,it.id)}
     else if(it.type=="photo"){const w=300,h=330,iw=276;g.fillStyle="#f8f6f0";g.fillRect(-w/2,-h/2,w,h);g.shadowColor="transparent";const im=await loadImg(it.src);if(im){const s=Math.max(iw/im.width,iw/im.height),sw=iw/s,sh=iw/s;g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,-iw/2,-h/2+12,iw,iw)}tape(g,-h/2)}
     else if(it.type=="note"){g.font=`48px ${hand}`;g.fillStyle="#f3e9bb";g.fillRect(-170,-130,340,260);g.shadowColor="transparent";g.fillStyle="#3b2d1c";wrap(g,it.text,290,58,0,0);pin(g,-130,it.id)}
     else{g.font="italic 40px Amiri";const hh=Math.max(120,Math.ceil(g.measureText(it.text).width/430)*56+70);g.fillStyle=it.id%2?"#f4ead6":"#211b17";g.fillRect(-260,-hh/2,520,hh);g.shadowColor="transparent";g.fillStyle=it.id%2?"#2b1e15":"#f1e3c8";wrap(g,it.text,450,56,0,0);tape(g,-hh/2)}
