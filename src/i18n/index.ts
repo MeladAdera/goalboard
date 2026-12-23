@@ -4,7 +4,7 @@ import { $, $$ } from "../dom";
 import { ar } from "./ar";
 import { en } from "./en";
 import { drawLabels, updateBoardTex } from "../scene/stage";
-import { drawBoard, drawDeco, drawLib, drawQuotes, drawThemes } from "../ui/editor";
+import { drawBoard, drawCards, drawDeco, drawLib, drawQuotes, drawThemes } from "../ui/editor";
 import { drawDock } from "../ui/overlays";
 import { drawWords } from "../ui/word";
 import { drawLetterStat } from "../ui/letter";
@@ -20,6 +20,6 @@ export function applyLang(){
   $$("[data-tp]").forEach(e=>e.placeholder=t(e.dataset.tp));
   $("#lang").textContent=L=="ar"?"English":"عربي";
   $("#sealc").textContent=t("seal");$("#hello").textContent=t("hello");
-  drawWords();drawLib();drawQuotes();drawThemes();drawDeco();drawBoard();drawDock();drawLabels();drawLetterStat();if(document.querySelector("#intro.greet"))drawGreeting();drawFrom();drawCaption();
+  drawWords();drawLib();drawCards();drawQuotes();drawThemes();drawDeco();drawBoard();drawDock();drawLabels();drawLetterStat();if(document.querySelector("#intro.greet"))drawGreeting();drawFrom();drawCaption();
 }
 $("#lang").onclick=()=>{L=L=="ar"?"en":"ar";applyLang();updateBoardTex()};

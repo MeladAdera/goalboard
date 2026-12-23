@@ -191,6 +191,13 @@ h2{font-size:clamp(28px,7vw,40px)}
 .mer .f{position:relative;background:linear-gradient(180deg,#fff1c2,#e2b85a 45%,#a9782a 80%,#e9cd84);-webkit-background-clip:text;background-clip:text;color:transparent}
 #dg .bow{width:112px;height:80px;margin:auto}#dg .bbl{width:56px;margin:22px auto 0}#dg .bbl::before{top:-10px;width:16px;height:11px}#dg .bbl::after{top:-22px;width:10px;height:13px}#dg .xs{--w:70px!important;width:70px;margin:auto}#dg .lts{width:130px;height:24px;margin:auto}#dg .mer{font-size:26px}#dg .stk{font-size:50px}#dg .washi{width:120px;height:22px;margin:auto}
 .ql{display:grid;gap:8px}
+.sh textarea.qtext{min-height:80px;background:#211b17;color:#f1e3c8;font:italic 19px/1.45 Amiri,serif}
+[lang=en] .sh textarea.qtext{font:italic 600 17px/1.4 "Playfair Display",serif}
+.qpick{margin:14px 0 8px;opacity:.75}
+#e5:empty{display:none}
+#sh-quote .row{margin-top:10px}
+.eph b{overflow-wrap:anywhere}
+.eph.ph b{opacity:.45}
 .ql button{text-align:start;padding:12px 14px;border-radius:12px;background:rgba(255,240,220,.07);font-size:15px;line-height:1.5}
 .sh textarea{width:100%;min-height:110px;border-radius:12px;border:0;background:#fbeeb4;color:#3b2d1c;padding:12px;font:22px/1.35 "Aref Ruqaa",serif;resize:none}
 .close{display:block;margin:14px auto 0}

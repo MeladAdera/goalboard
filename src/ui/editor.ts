@@ -1,6 +1,6 @@
 // Ported from the single-file prototype (prototype/index.html). Typing is loose for now.
 import { blip, pinSnd } from "../audio";
-import { EPH, eph } from "../board/eph";
+import { CARD, EPH, card, eph } from "../board/eph";
 import { itemHTML } from "../board/items";
 import { TH } from "../board/themes";
 import { $, $$ } from "../dom";
@@ -22,6 +22,7 @@ export function findIt(id){for(const l of[S.items,S.cork]){const it=l.find(i=>i.
 function exHTML(it){const m=exMeta(it.k);return`<div class="ex ${m.hold}" style="--pc:${m.pc};width:calc(var(--u)*${(m.w/.0084).toFixed(2)})"><img src="${exURL(it.k)}" alt="" draggable="false"></div>`}
 function itemEl(it){const d=document.createElement("div");d.className="it";d.dataset.id=it.id;d.style.left=it.x+"%";d.style.top=it.y+"%";d.style.setProperty("--r",it.r+"deg");d.style.setProperty("--s",String(it.s||1));d.style.zIndex=it.z||2;if(it.type=="word"){d.innerHTML='<div class="wcard ruqaa"></div>';const w=d.firstElementChild,sm=document.createElement("small");w.append(S.word||"…");sm.textContent=t("year");w.append(sm)}else d.innerHTML=it.type=="ex"?exHTML(it):itemHTML(it);
   if(it.type=="note"||it.type=="quote")d.firstElementChild.append(it.text);
+  if(it.type=="card"){const b=d.querySelector("b"),n=[...it.text].length;b.append(it.text);if(n>10)b.style.fontSize=`calc(var(--u)*${n>22?3.4:4.4})`}
   if(it.isNew){d.classList.add("drop");delete it.isNew}
   return d}
 export function drawBoard(){$("#bwrap").dataset.th=S.theme||"cream";$$("#board .it,#cork .it").forEach(e=>e.remove());
@@ -32,7 +33,7 @@ export function drawBoard(){$("#bwrap").dataset.th=S.theme||"cream";$$("#board .
   $("#exbtn").textContent=t(allItems().some(i=>i.type=="ex")?"exHide":"exShow");markSel()}
 export let nid=allItems().reduce((m,i)=>Math.max(m,i.id),0)+1;
 export function add(o){const it={id:nid++,x:20+Math.random()*60,y:24+Math.random()*58,r:Math.round((Math.random()-.5)*14),z:10+nid,isNew:true,...o};S.items.push(it);sel=it.id;drawBoard();save();pinSnd()}
-export function markSel(){$$("#panel .it").forEach(e=>e.classList.toggle("sel",+e.dataset.id===sel));$("#selbar").classList.toggle("on",sel!=null&&!!findIt(sel));const ft=sel!=null&&findIt(sel);$("#edit").hidden=!(ft&&["word","note","quote"].includes(ft.it.type));placeHandle()}
+export function markSel(){$$("#panel .it").forEach(e=>e.classList.toggle("sel",+e.dataset.id===sel));$("#selbar").classList.toggle("on",sel!=null&&!!findIt(sel));const ft=sel!=null&&findIt(sel);$("#edit").hidden=!(ft&&["word","note","quote","card"].includes(ft.it.type));placeHandle()}
 /* resize handle: a round tab on the bottom corner of the selected item; drag it out to grow, in to shrink */
 const rsz=$("#rsz"),SMIN=.5,SMAX=2.2;let sizing=null;
 const elOf=id=>$(`#panel .it[data-id="${id}"]`);
@@ -72,23 +73,30 @@ $("#del").onclick=()=>{removeItem(sel);sel=null;drawBoard();save();blip(500,2,.1
 let editing=null;
 $("#edit").onclick=()=>{const f=findIt(sel);if(!f)return;blip(1100,2,.06,.1);
   if(f.it.type=="word"){show("o-word");return}
-  editing=f.it.id;if(f.it.type=="note"){$("#ntext").value=f.it.text;$("#sh-note").classList.add("on")}else $("#sh-quote").classList.add("on")};
+  editing=f.it.id;if(f.it.type=="note"||f.it.type=="card"){openWrite(f.it.type=="card"?f.it.k:null);$("#ntext").value=f.it.text}else{$("#qtext").value=f.it.text;$("#e5").textContent="";$("#sh-quote").classList.add("on")}};
+/** The write sheet serves a wish (cardK null) or a blank card of shape cardK. */
+let cardK=null;
+function openWrite(k){cardK=k;$("#sh-note h3").textContent=t(k?"scard":"snote");$("#ntext").placeholder=t(k?"phCard":"ph3");$("#ntext").maxLength=k?40:60;$("#ntext").value="";$("#e3").textContent="";$("#sh-note").classList.add("on")}
 function replaceText(v){const f=findIt(editing);editing=null;if(!f)return false;f.it.text=v;drawBoard();save();pinSnd();return true}
 $("#mode").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;sel=null;setFull(b.dataset.m=="1");blip(1300,3,.05,.1)};
 /** Remove all the ready-made examples, or bring them back at their places. */
 $("#exbtn").onclick=()=>{if(allItems().some(i=>i.type=="ex")){S.items=S.items.filter(i=>i.type!="ex");S.cork=S.cork.filter(i=>i.type!="ex")}else S.cork=defaultCork().concat(S.cork);sel=null;drawBoard();save();blip(900,3,.06,.12)};
 export function closeSheets(){$$(".sheet").forEach(s=>s.classList.remove("on"))}
-$$("[data-sheet]").forEach(b=>b.onclick=()=>{editing=null;$("#sh-"+b.dataset.sheet).classList.add("on");blip(1100,2,.06,.1)});
+$$("[data-sheet]").forEach(b=>b.onclick=()=>{editing=null;const k=b.dataset.sheet;if(k=="note")openWrite(null);else{if(k=="quote"){$("#qtext").value="";$("#e5").textContent=""}$("#sh-"+k).classList.add("on")}blip(1100,2,.06,.1)});
 $$(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target===s)closeSheets()}));
 export function drawLib(){$("#lg").innerHTML=Object.keys(EPH).map(k=>`<button data-k="${k}" aria-label="${t("lib")[k]}">${eph(k)}</button>`).join("")}
 $("#lg").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;closeSheets();add({type:"lib",k:b.dataset.k})};
+export function drawCards(){$("#cg").innerHTML=Object.keys(CARD).map(k=>`<button data-c="${k}" aria-label="${t("scard")}">${card(k,t("cardPh"))}</button>`).join("")}
+$("#cg").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;closeSheets();editing=null;openWrite(b.dataset.c)};
 export function drawDeco(){$("#dg").innerHTML=Object.keys(t("deco")).map(d=>`<button data-d="${d}" aria-label="${t("deco")[d]}"><div style="pointer-events:none">${itemHTML({id:0,type:"deco",d})}</div>${t("deco")[d]}</button>`).join("")}
 $("#dg").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;closeSheets();add({type:"deco",d:b.dataset.d})};
 export function drawThemes(){$("#themes").innerHTML=Object.keys(TH).map(k=>`<button class="sw" data-th="${k}" aria-pressed="${(S.theme||"cream")==k}"><i style="background:${TH[k].bg}"></i>${t("th")[k]}</button>`).join("")}
 $("#themes").onclick=e=>{const b=e.target.closest("[data-th]");if(!b)return;S.theme=b.dataset.th;drawThemes();drawBoard();save();blip(1600,3,.08,.15)};
 export function drawQuotes(){const q=$("#ql");q.innerHTML="";t("quotes").forEach(x=>{const b=document.createElement("button");b.textContent=x;q.append(b)})}
 $("#ql").onclick=e=>{const b=e.target.closest("button");if(!b)return;closeSheets();if(!replaceText(b.textContent))add({type:"quote",text:b.textContent})};
+$("#qtext").oninput=()=>$("#e5").textContent="";
+$("#q-add").onclick=()=>{const v=$("#qtext").value.trim();if(!v){$("#e5").textContent=t("e5");return}closeSheets();$("#qtext").value="";if(!replaceText(v))add({type:"quote",text:v})};
 $("#ntext").oninput=()=>$("#e3").textContent="";
-$("#n-add").onclick=()=>{const v=$("#ntext").value.trim();if(!v){$("#e3").textContent=t("e3");return}closeSheets();$("#ntext").value="";if(!replaceText(v))add({type:"note",text:v})};
+$("#n-add").onclick=()=>{const v=$("#ntext").value.trim();if(!v){$("#e3").textContent=t(cardK?"e5":"e3");return}closeSheets();$("#ntext").value="";if(!replaceText(v))add(cardK?{type:"card",k:cardK,text:v}:{type:"note",text:v})};
 $("#file").onchange=e=>{[...e.target.files].slice(0,6).forEach(f=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const m=640,s=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);add({type:"photo",src:c.toDataURL("image/jpeg",.8),fresh:true})};img.src=u});e.target.value=""};
 $("#b-done").onclick=()=>{sel=null;markSel();S.done.board=1;save();drawDock();drawLabels();updateBoardTex().then(()=>{show(null);setCur(null);fly("boardView");toast(t("afterBoard"))})};
