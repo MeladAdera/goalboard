@@ -91,17 +91,17 @@
     <div class="sel-bar" id="selbar"><button id="edit" data-t="edit" hidden>عدّل</button><button id="rot" data-t="rot">لفّ</button><button id="front" data-t="front">لقدّام</button><button id="del" data-t="del">شيل</button></div>
   </div>
   <p class="small phint" id="phint" data-t="pHint">اسحب أي شي من البورد للفلين حواليه أو العكس</p>
-  <button class="ghost" id="exbtn"></button>
-  <div class="seg" id="mode" role="group"><button data-m="0" aria-pressed="true" data-t="mBoard">البورد</button><button data-m="1" aria-pressed="false" data-t="mPanel">كل اللوحة</button></div>
-  <div class="themes" id="themes" role="group"></div>
   <div class="tools">
-    <label class="tl2" for="file" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg><span data-t="tphoto">صورك</span></label>
+    <label class="tl2" for="file" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg><span data-t="tphoto">ضيف صورة</span></label>
     <input type="file" id="file" accept="image/*" multiple hidden>
     <button class="tl2" data-sheet="lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span data-t="tlib">مكتبة</span></button>
     <button class="tl2" data-sheet="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/></svg><span data-t="tnote">أمنية</span></button>
     <button class="tl2" data-sheet="quote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 17c2-1 3-3 3-6H5V6h5v5c0 4-2 6-4 7zM15 17c2-1 3-3 3-6h-4V6h5v5c0 4-2 6-4 7z"/></svg><span data-t="tquote">عبارة</span></button>
-    <button class="tl2" id="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-t="snap">صوّر</span></button>
+    <button class="tl2" id="snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg><span data-t="snap">احفظ البورد</span></button>
   </div>
+  <button class="ghost" id="exbtn"></button>
+  <div class="seg" id="mode" role="group"><button data-m="0" aria-pressed="true" data-t="mBoard">البورد</button><button data-m="1" aria-pressed="false" data-t="mPanel">كل اللوحة</button></div>
+  <div class="themes" id="themes" role="group"></div>
   <div class="row"><button class="go" id="b-done" data-t="b3">علّقها على الحيط</button></div>
 </div></section>
 
@@ -145,7 +145,7 @@
 </div></section>
 
 <div class="crop" id="crop" role="dialog" aria-modal="true" aria-labelledby="crop-t">
-  <h3 id="crop-t" class="sr" data-t="snap">صوّر</h3>
+  <h3 id="crop-t" class="sr" data-t="snap">احفظ البورد</h3>
   <div class="seg" id="csrc" role="group"><button data-s="p" data-t="cSrcP">كل اللوحة</button><button data-s="b" data-t="cSrcB">البورد بس</button></div>
   <div class="cstage" id="cstage"><img id="cimg" alt="" draggable="false"><div class="cframe" id="cframe"></div><p class="cbusy" id="cbusy" data-t="shooting">عم نصوّر…</p></div>
   <div class="seg" id="cratio" role="group"><button data-r="0" data-t="rOrig">متل ما هي</button><button data-r="0.5625" data-t="rStory">ستوري</button><button data-r="0.8" data-t="rPost">بوست</button><button data-r="1" data-t="rSq">مربع</button></div>

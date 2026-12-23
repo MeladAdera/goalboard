@@ -100,7 +100,7 @@ h2{font-size:clamp(28px,7vw,40px)}
 .env.shut textarea{color:transparent}
 #o-board .ovi{max-width:1000px;padding:64px 8px 24px}
 .bwrap{position:relative;padding:11px;border-radius:3px;background:var(--fiber),linear-gradient(135deg,#e4d2b2,#c9b08a 45%,#ead9bc 70%,#bfa47c);box-shadow:inset 0 1px 0 rgba(255,220,170,.25),inset 0 -2px 3px rgba(0,0,0,.4),0 26px 60px rgba(0,0,0,.6)}
-.board{position:relative;container-type:inline-size;height:min(70dvh,calc((100vw - 38px)*4/3));aspect-ratio:3/4;max-width:calc(100vw - 38px);overflow:hidden;touch-action:none;box-shadow:inset 0 3px 8px rgba(0,0,0,.35);background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,240,215,.45),transparent 70%),var(--linen),#e9dfcf}
+.board{position:relative;container-type:inline-size;height:min(70dvh,calc((100vw - 38px)*4/3));aspect-ratio:3/4;max-width:calc(100vw - 38px);overflow:hidden;touch-action:pan-y;box-shadow:inset 0 3px 8px rgba(0,0,0,.35);background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,240,215,.45),transparent 70%),var(--linen),#e9dfcf}
 .bwrap[data-th=blush]{background:var(--fiber),linear-gradient(135deg,#f6ece6,#e2cfc6 45%,#f8efe9 70%,#d9c2b8)}
 .bwrap[data-th=blush] .board{background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,240,235,.5),transparent 70%),var(--linen),#e8c8c4}
 .bwrap[data-th=cork]{background:var(--fiber),linear-gradient(135deg,#6b4628,#4a2f19 40%,#7a5232 70%,#3e2614)}
@@ -159,6 +159,10 @@ h2{font-size:clamp(28px,7vw,40px)}
 .sw[aria-pressed=true] i{box-shadow:0 0 0 2px #2a1d15,0 0 0 4px var(--lamp);transform:scale(1.08)}
 .sw[aria-pressed=true]{color:var(--paper)}
 .tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+/* the board fills a phone screen: keep the tools stuck to the bottom so they are always in reach */
+#o-board .tools{position:sticky;bottom:0;z-index:20;margin:12px -8px 0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(14,9,6,.96) 70%,rgba(14,9,6,0));width:calc(100% + 16px)}
+#o-board .tools{flex-wrap:nowrap;gap:6px}
+#o-board .tl2{flex:1 1 0;min-width:0;max-width:96px;padding:6px 2px;white-space:nowrap;font-size:12px}
 .tl2{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;min-height:56px;padding:6px 8px;border-radius:12px;background:rgba(255,240,220,.07);font-size:13px;cursor:pointer}
 .tl2 svg{width:22px;height:22px}
 .sel-bar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:none;gap:6px;z-index:60;background:rgba(22,15,11,.88);padding:6px;border-radius:999px}
@@ -214,7 +218,8 @@ h2{font-size:clamp(28px,7vw,40px)}
 .seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,240,220,.07);margin-top:12px}
 .seg button{min-height:36px;padding:0 14px;border-radius:999px;font-size:13px;color:var(--muted)}
 .seg button[aria-pressed=true]{background:var(--lamp);color:var(--ink);font-weight:700}
-.panel{position:relative;touch-action:none}
+.panel{position:relative;touch-action:pan-y}
+#panel .it{touch-action:none} /* drag items; the empty board scrolls the page */
 .cork,.phint,#exbtn{display:none}
 .pfull .phint{display:block;margin:16px 0 0}
 .bhint{margin:0 auto 10px;max-width:40ch;text-align:center}
